@@ -473,3 +473,62 @@ input, select { min-height: 46px; border-radius: 12px; background: #fff; border-
 
 /* ท้ายเว็บ */
 footer { margin-top: 12px; }
+
+/* ==========================================================================
+   ขนาดและสัดส่วน: เนื้อหากว้างขึ้นบนจอคอม ตัวหนังสือใหญ่ขึ้นทุกจอ
+   แถบหัว/ท้ายเว็บจัดแนวตรงกับเนื้อหา
+   ========================================================================== */
+:root { --wrap: 1160px; --pad: max(16px, calc((100vw - var(--wrap)) / 2 + 20px)); }
+html { font-size: 17px; } body { font-size: 1rem; }
+main { max-width: var(--wrap); padding: 0 20px 40px; }
+footer { max-width: var(--wrap); padding: 20px; }
+.top { padding: 14px var(--pad); }
+.brand { font-size: 1.45rem; }
+.brand .logo { width: 42px; height: 42px; }
+.top .menu a { padding: 6px 12px; }
+@media (min-width: 1000px) {
+  html { font-size: 18.5px; }
+  .line-hero { padding: 40px 44px; gap: 40px; }
+  .line-hero h2 { font-size: 2.9rem; }
+  .lh-sub { font-size: 1.08rem; max-width: 34em; }
+  .lh-perks i { flex-basis: 46px; height: 46px; font-size: 1.4rem; }
+  .lh-chat { padding: 18px 20px; }
+  .card { padding: 28px 32px; }
+  .chart-card h1 { font-size: 2rem; }
+  .h2row h2 { font-size: 1.5rem; }
+  .icon-grid i { width: 80px; height: 80px; font-size: 2.3rem; }
+  .slide { min-height: 220px; padding: 32px 40px; }
+  .slide b { font-size: 2.2rem; }
+  .slide-ico { font-size: 6.5rem; right: 48px; }
+}
+@media (max-width: 999px) { .line-hero h2 { font-size: 2rem; } }
+
+/* แถบความน่าเชื่อถือ (ข้อเท็จจริงของเว็บ) */
+.trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+.trust p { margin: 0; display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: var(--cream); border: 1px solid rgba(176, 132, 52, .22); border-radius: 16px; box-shadow: var(--shadow); }
+.trust i { flex: 0 0 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.45rem;
+  background: radial-gradient(circle at 35% 30%, #fff, #fbf1dc); border: 1.5px solid rgba(184, 137, 47, .45); }
+.trust b { display: block; line-height: 1.35; color: var(--ink); }
+.trust small { color: var(--muted); line-height: 1.4; display: block; }
+@media (max-width: 999px) { .trust { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .trust { gap: 8px; } .trust p { flex-direction: column; text-align: center; gap: 6px; padding: 14px 8px; } .trust small { font-size: .78em; } }
+
+/* วิธีใช้ 3 ขั้นตอน */
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: none; }
+.how-steps li { position: relative; padding: 18px; border-radius: 16px; background: linear-gradient(180deg, #fffdf8, #fbf1dc); border: 1px solid rgba(176, 132, 52, .25); }
+.how-steps i { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-style: normal; font-weight: 800; font-size: 1.15rem;
+  background: var(--gold-grad); color: #fffaf0; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(154, 109, 31, .25); }
+.how-steps b { display: block; font-size: 1.08rem; }
+.how-steps small { color: var(--muted); display: block; line-height: 1.6; }
+@media (max-width: 760px) { .how-steps { grid-template-columns: 1fr; gap: 10px; } .how-steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; padding: 14px; } .how-steps i { grid-row: span 2; margin: 0; } }
+
+/* คำถามที่พบบ่อย */
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { cursor: pointer; list-style: none; padding: 14px 32px 14px 0; position: relative; font-weight: 700; color: var(--ink); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 10px; font-size: 1.4rem; color: var(--gold); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 14px; color: #5a4630; }
+@media (max-width: 560px) { .line-hero h2 { font-size: 1.6rem; } .lh-perks { gap: 8px; } .lh-perks i { flex-basis: 34px; height: 34px; font-size: 1.05rem; } .lh-perks b { font-size: .95rem; } }
+.trust i { width: 48px; flex: 0 0 auto; }
