@@ -33,7 +33,7 @@ export const CONTACT = {
 // เมนูหลัก: [key, ข้อความ, ที่อยู่ (สัมพัทธ์จากรากเว็บ)]
 const MENU = [
   ['home', 'ดูดวงฟรี', ''], ['match', 'ดวงคู่', 'match/'], ['phone', 'เบอร์มงคล', 'phone/'],
-  ['line', 'ดวงรายวัน', 'line/'], ['library', 'คลังคำอ่าน', '#library'],
+  ['line', 'ดวงรายวัน', 'line/'], ['library', 'คลังคำอ่าน', 'library/'],
   ['about', 'เกี่ยวกับเรา', 'about/'], ['contact', 'ติดต่อเรา', 'contact/']
 ];
 const lineButton = (text = 'เพิ่มเพื่อนไลน์ · ทดลองฟรี ' + PLAN.trialDays + ' วัน') => LINE_URL
@@ -78,10 +78,12 @@ ${body}
 </main>
 <footer><div class="foot">
 <div><p class="foot-brand">🐷 ซินแสจู</p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
-<div><p class="foot-h">ดูดวง</p><a href="${up}">ดูดวงฟรี</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์มงคล</a><a href="${up}#library">คลังคำอ่าน</a></div>
+<div><p class="foot-h">ดูดวง</p><a href="${up}">ดูดวงฟรี</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์มงคล</a><a href="${up}library/">คลังคำอ่าน</a></div>
 <div><p class="foot-h">ซินแสจู</p><a href="${up}line/">ดวงรายวันทางไลน์</a><a href="${up}about/">เกี่ยวกับเรา</a><a href="${up}contact/">ติดต่อเรา</a></div>
 </div>
 <p class="muted">${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
+<nav class="tabbar" aria-label="เมนูลัด">${[['home', '🏠', 'หน้าแรก', ''], ['library', '📚', 'คลัง', 'library/'], ['chart', '☯️', 'ตั้งดวง', '#chart'], ['line', '☀️', 'รายวัน', 'line/']].map(([k, i, t, u]) =>
+    `<a href="${up}${u}"${k === 'chart' ? ' class="mid"' : k === here ? ' class="on" aria-current="page"' : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}<label for="menu-t"><i aria-hidden="true">☰</i>เมนู</label></nav>
 </body>
 </html>
 `;
@@ -112,37 +114,100 @@ function pillarGrid(h, content, up) {
   return '<div class="chips">' + items.join('') + '</div>';
 }
 
+// คำอธิบายสั้นของแต่ละชุด (หน้าคลังคำอ่านแบบแถว)
+const SET_DESC = {
+  'dm-season': 'เกิดฤดูไหน ธาตุตัวเองแข็งหรืออ่อน นิสัยพื้นฐานเปลี่ยนไปอย่างไร',
+  'day-pillar': 'ภาพรวมนิสัย ความรัก การงาน ตามเสาวันเกิดทั้ง 60 แบบ',
+  'dm': 'ธาตุตัวเองทั้ง 10 แบบ ตัวตน จุดแข็ง จุดที่ต้องระวัง',
+  'god-pos': 'สิบเทพในแต่ละเสา ญาติ เพื่อน เงิน งาน ในแต่ละช่วงชีวิต',
+  'yongshen': 'ธาตุที่เสริมดวงและธาตุที่ควรระวัง ใช้เลือกสี ทิศ อาชีพ',
+  'nayin': 'ธาตุชีวิตตามปีเกิด 30 แบบ ภาพเปรียบของชีวิต',
+  'shensha': 'ดาวอุปถัมภ์ ดาวเสน่ห์ ดาวเดินทาง และดาวพิเศษอื่นในดวง',
+  'inter': 'ฮะ ชง ไห่ เฮ้ง พัว ระหว่างเสาในดวง ส่งผลกับชีวิตด้านไหน',
+  'luck': 'วัยจรทีละสิบปี ช่วงไหนรุ่ง ช่วงไหนควรตั้งรับ',
+  'compat-dm': 'ความเข้ากันของธาตุตัวเองสองคน ทั้งคู่รัก หุ้นส่วน เพื่อน',
+  'compat-zod': 'ความเข้ากันของปีนักษัตรสองคน ฮะ ชง หรือส่งเสริมกัน',
+  'phone': 'ความหมายของคู่เลขในเบอร์โทร ดีหรือร้าย เสริมด้านไหน',
+  'flow-year': 'ดวงแต่ละปีสำหรับธาตุตัวเองของคุณ ปีไหนดี ปีไหนต้องระวัง'
+};
+
 function homeBody(h, data, counts, totals) {
+  const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
+  const slides = [
+    ['slide-red', 'บริการใหม่', 'ดวงรายวันส่งตรงทางไลน์', 'รู้ทุกเช้าว่าวันนี้ควรทำอะไร ควรเลี่ยงอะไร ทดลองฟรี ' + PLAN.trialDays + ' วัน', 'line/', 'ดูรายละเอียด', '☀️'],
+    ['slide-brown', 'ดวงรายปี', 'ปีนี้ดวงคุณขึ้นหรือลง', 'ตั้งดวงแล้วเลือกดูได้ทุกปี พร้อมวัยจรสิบปีของคุณ', '#chart', 'ดูดวงปีของฉัน', '🗓️'],
+    ['slide-green', 'ดวงคู่', 'เข้ากันแค่ไหน ดูได้ใน 1 นาที', 'คะแนนความเข้ากัน และแนวโน้มความสัมพันธ์สิบปีข้างหน้า', 'match/', 'เทียบดวงคู่', '💞']
+  ];
+  const icons = [
+    ['☯️', 'ดูดวงฟรี', '#chart'], ['💞', 'ดวงคู่', 'match/'], ['📱', 'เบอร์มงคล', 'phone/'], ['☀️', 'ดวงรายวัน', 'line/'],
+    ['🗓️', 'ดวงรายปี', SETS['flow-year'].dir + '/'], ['⚖️', 'ธาตุเสริม', SETS.yongshen.dir + '/'], ['🎵', 'ธาตุชีวิต', SETS.nayin.dir + '/'], ['📚', 'คลังคำอ่าน', 'library/']
+  ];
   return `
-<section class="hero">
-<h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
-<p>กรอกวันเวลาเกิด ระบบจะตั้งดวงสี่เสาให้ทันที แล้วประกอบคำอ่านที่ตรงกับดวงของคุณ — ธาตุตัวเอง ฤดูเกิด เสาวันเกิด 十神 ในแต่ละเสา ธาตุเสริม ดาวพิเศษ ฮะ/ชงในดวง วัยจร และดวงปีนี้</p>
+<section class="slider" aria-label="แนะนำบริการ">
+<div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
+<div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
-<section id="chart" class="card">
+<section id="chart" class="card chart-card">
+<h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
+<p class="muted">กรอกวันเวลาเกิด ตั้งดวงทันที พร้อมคำอ่านเฉพาะดวงของคุณ ไม่ต้องสมัคร คำนวณในเครื่องของคุณ</p>
 <form id="f" autocomplete="off">
 <label>วันเกิด <input type="date" name="date" required min="1900-01-01" max="2100-12-31"></label>
 <label><span class="lab">เวลาเกิด <small class="inline"><input type="checkbox" name="notime" aria-label="ไม่ทราบเวลาเกิด"> ไม่ทราบ</small></span><input type="time" name="time"></label>
 <label>เพศ <select name="gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
-<button type="submit">ตั้งดวง</button>
+<button type="submit">ดูดวงฟรี</button>
 </form>
 <div id="out" aria-live="polite"></div>
 </section>
-${promo('')}
-<section id="library">
-<h2>เครื่องมืออื่น</h2>
-<ul class="sets"><li><a href="match/">ดูดวงคู่</a> — เทียบดวงสองคน คะแนนเข้ากัน + คำอ่าน 日主 × 日主</li><li><a href="phone/">วิเคราะห์เบอร์โทร</a> — คู่เลขดวงดาว + ธาตุของเบอร์เทียบดวงจีน</li></ul>
-<h2>คลังคำอ่าน</h2>
-<h3>${esc(SETS['dm-season'].label)} ${esc(SETS['dm-season'].labelTh)} <small class="muted">${counts['dm-season']}/${totals['dm-season']}</small></h3>
-<p class="muted">แถว = ธาตุตัวเอง (ก้านของวันเกิด) · คอลัมน์ = เดือนเกิด</p>
-${dmGrid(h, data['dm-season'], '')}
-<h3>${esc(SETS['day-pillar'].label)} ${esc(SETS['day-pillar'].labelTh)} <small class="muted">${counts['day-pillar']}/${totals['day-pillar']}</small></h3>
-${pillarGrid(h, data['day-pillar'], '')}
-<h3>ชุดอื่น ๆ</h3>
-<ul class="sets">${SET_ORDER.filter(x => x !== 'dm-season' && x !== 'day-pillar').map(x =>
-    `<li><a href="${SETS[x].dir}/"><span class="ico">${esc(SETS[x].label)}</span> ${esc(SETS[x].labelTh)}</a> <small class="muted">${counts[x]}/${totals[x]}</small></li>`).join('')}</ul>
+<section class="card icons" aria-label="บริการทั้งหมด">
+<div class="icon-grid">${icons.map(([i, t, u]) => `<a href="${u}"><i aria-hidden="true">${i}</i>${t}</a>`).join('')}</div>
+</section>
+<section id="today" class="card today">
+<div class="h2row"><h2>📅 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
+<div id="today-body"><p class="muted">กำลังคำนวณ…</p></div>
+</section>
+<section class="card member">
+<div class="h2row"><h2>👑 สมาชิกดวงรายวัน</h2><small class="muted">เดือนละ ${PLAN.price} บาท</small></div>
+<ul class="perks">
+<li><i>☀️</i><span><b>ดวงทุกเช้า</b><small>ส่งตรงทางไลน์</small></span></li>
+<li><i>🎨</i><span><b>สีและทิศมงคล</b><small>เฉพาะดวงคุณ</small></span></li>
+<li><i>⏰</i><span><b>ช่วงเวลาดี</b><small>นัดหมายเรื่องสำคัญ</small></span></li>
+<li><i>⚠️</i><span><b>เตือนวันชง</b><small>รู้ก่อน เลี่ยงได้</small></span></li>
+</ul>
+<p class="cta"><a class="button" href="line/">ทดลองฟรี ${PLAN.trialDays} วัน</a></p>
+</section>
+<section class="card">
+<div class="h2row"><h2>📚 คลังคำอ่าน</h2><a href="library/">ดูทั้งหมด ›</a></div>
+<p class="muted">คำอ่านดวงจีน ${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านได้ฟรีทุกหน้า</p>
+${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, totals, '')}
 </section>
 <script src="engine/hora.js"></script>
 <script type="module" src="app.js"></script>`;
+}
+
+// แถวหมวด (ไอคอน · ชื่อ · คำอธิบาย · จำนวน)
+function libraryRows(keys, counts, totals, up) {
+  return '<ul class="rows">' + keys.map(x => `<li><a href="${up}${SETS[x].dir}/"><i aria-hidden="true">${esc(SETS[x].label)}</i><span><b>${esc(SETS[x].labelTh)}</b><small>${esc(SET_DESC[x])}</small></span><em>${counts[x]}${counts[x] < totals[x] ? '/' + totals[x] : ''} แบบ</em></a></li>`).join('') + '</ul>';
+}
+
+// หน้าคลังคำอ่าน: เครื่องมือ + ทุกหมวดเป็นแถว + ตารางลัดสองชุดหลัก
+const LIBRARY_PAGE = {title: 'คลังคำอ่านดวงจีน', desc: 'คลังคำอ่านดวงจีนสี่เสา (ปาจื้อ) ฟรี แยกหมวด: เสาวันเกิด ธาตุตัวเอง สิบเทพ ธาตุเสริม ดาวพิเศษ วัยจร ดวงปีจร ความเข้ากัน และคู่เลขเบอร์โทร'};
+function libraryBody(h, data, counts, totals) {
+  const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
+  const tools = [['☯️', 'ดูดวงฟรี สี่เสา', 'ตั้งดวงจากวันเวลาเกิด พร้อมคำอ่านเฉพาะดวง', '../#chart'], ['💞', 'ดวงคู่', 'คะแนนเข้ากัน และแนวโน้มความสัมพันธ์สิบปี', '../match/'],
+    ['📱', 'เบอร์มงคล', 'คู่เลขในเบอร์ และธาตุของเบอร์เทียบดวงคุณ', '../phone/'], ['☀️', 'ดวงรายวันทางไลน์', 'ดวงทุกเช้าจากดวงของคุณ ทดลองฟรี ' + PLAN.trialDays + ' วัน', '../line/']];
+  return `
+<nav class="crumbs"><a href="../">หน้าแรก</a></nav>
+<section class="hero"><p class="kicker">คลังคำอ่าน</p><h1>${esc(LIBRARY_PAGE.title)}</h1><p>${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า หรือตั้งดวงที่หน้าแรกเพื่อให้ระบบเลือกคำอ่านที่ตรงกับดวงคุณ</p></section>
+<div class="stats"><div><small>คำอ่าน</small><b>${total.toLocaleString('en-US')}</b></div><div><small>หมวด</small><b>${SET_ORDER.length}</b></div><div><small>เครื่องมือ</small><b>${tools.length}</b></div></div>
+<h2 class="sec">เครื่องมือดูดวง <small>คำนวณทันที</small></h2>
+<ul class="rows card">${tools.map(([i, t, d, u]) => `<li><a href="${u}"><i aria-hidden="true">${i}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></a></li>`).join('')}</ul>
+<h2 class="sec">หมวดคำอ่าน <small>${SET_ORDER.length} หมวด</small></h2>
+<div class="card">${libraryRows(SET_ORDER, counts, totals, '../')}</div>
+<h2 class="sec">ทางลัด: ${esc(SETS['dm-season'].labelTh)}</h2>
+<section class="card"><p class="muted">แถว = ธาตุตัวเอง (ก้านของวันเกิด) · คอลัมน์ = เดือนเกิด</p>
+${dmGrid(h, data['dm-season'], '../')}</section>
+<h2 class="sec">ทางลัด: ${esc(SETS['day-pillar'].labelTh)}</h2>
+<section class="card">${pillarGrid(h, data['day-pillar'], '../')}</section>`;
 }
 
 // ---------- เครื่องมือ (คำนวณในเบราว์เซอร์) ----------
@@ -310,7 +375,7 @@ ${faq.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc
 // สารบัญของชุด: ทุกรายการ (ที่ยังไม่มีคำอ่านแสดงจาง ๆ)
 function setIndexBody(setKey, items, titleOf, content) {
   return `
-<nav class="crumbs"><a href="../">หน้าแรก</a> › <a href="../#library">คลังคำอ่าน</a></nav>
+<nav class="crumbs"><a href="../">หน้าแรก</a> › <a href="../library/">คลังคำอ่าน</a></nav>
 <section class="card">
 <h1><span class="ico">${esc(SETS[setKey].label)}</span> ${esc(SETS[setKey].labelTh)}</h1>
 <p class="muted">มีคำอ่านแล้ว ${items.filter(k => content[k]).length} จาก ${items.length} ชิ้น</p>
@@ -354,6 +419,8 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
 
   urls.push(siteUrl + 'line/');
   write('line/index.html', layout({title: LINE_PAGE.title + ' | ' + SITE_NAME, desc: LINE_PAGE.desc, depth: 1, canonical: siteUrl + 'line/', here: 'line', body: lineBody()}));
+  urls.push(siteUrl + 'library/');
+  write('library/index.html', layout({title: LIBRARY_PAGE.title + ' | ' + SITE_NAME, desc: LIBRARY_PAGE.desc, depth: 1, canonical: siteUrl + 'library/', here: 'library', body: libraryBody(h, data, counts, totals)}));
   urls.push(siteUrl + 'about/', siteUrl + 'contact/');
   write('about/index.html', layout({title: ABOUT_PAGE.title + ' | ' + SITE_NAME, desc: ABOUT_PAGE.desc, depth: 1, canonical: siteUrl + 'about/', here: 'about', body: aboutBody(total)}));
   write('contact/index.html', layout({title: CONTACT_PAGE.title + ' | ' + SITE_NAME, desc: CONTACT_PAGE.desc, depth: 1, canonical: siteUrl + 'contact/', here: 'contact', body: contactBody()}));

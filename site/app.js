@@ -2,7 +2,7 @@
 // ชิ้นไหนตรงกับดวง = HoraLib().libraryKeys() (libChartKeys_ ของ hora) · ข้อความอยู่ที่ data/<set>/<slug>.json
 // ข้อมูลวันเกิดไม่ถูกส่งไปไหน — จำค่าที่กรอกล่าสุดไว้ในเบราว์เซอร์นี้เท่านั้น (localStorage)
 import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, readPerson, fillPerson, wireNoTime, retime} from './ui.js';
-import {stemIcon, stemTh, BRANCH_ICON, BRANCH_TH, zhDom} from './zh.js';
+import {stemIcon, stemTh, BRANCH_ICON, BRANCH_TH, STEM_INFO, zhDom} from './zh.js';
 
 const form = document.getElementById('f');
 const out = document.getElementById('out');
@@ -120,3 +120,43 @@ form.addEventListener('submit', ev => {
   show(v);
 });
 fillPerson(form, store.get());
+
+// ---------- ปฏิทินมงคลวันนี้ (คำนวณในเบราว์เซอร์ · ตามเวลาไทย) ----------
+// สีของธาตุประจำวัน (ธาตุของก้านวัน)
+const ELEM_COLOR = {'木': 'เขียว', '火': 'แดง ชมพู', '土': 'เหลือง น้ำตาล', '金': 'ขาว เทา ทอง', '水': 'ดำ น้ำเงิน'};
+const TH_DAY = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const pillarTh = p => stemIcon(p[0]) + stemTh(p[0]) + BRANCH_ICON[p[1]] + BRANCH_TH[p[1]];
+function today() {
+  const box = document.getElementById('today-body');
+  if (!box) return;
+  // วันที่ตามเวลาไทย (ไม่ขึ้นกับเขตเวลาของเครื่อง)
+  const now = new Date(Date.now() + 7 * 3600e3);
+  const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1, d = now.getUTCDate(), wd = now.getUTCDay();
+  let a;
+  try { a = HoraLib().almanac(y, m, d); } catch (e) { box.innerHTML = '<p class="muted">คำนวณปฏิทินไม่ได้</p>'; return; }
+  document.getElementById('today-date').textContent = 'วัน' + TH_DAY[wd];
+  const el = STEM_INFO[a.day[0]][0];
+  box.innerHTML = `<div class="cal"><div class="cal-d"><b>${d}</b>${TH_MON[m - 1]} ${y + 543}</div>
+<div class="cal-t">ปี ${esc(pillarTh(a.year))}<br><strong>วัน ${esc(pillarTh(a.day))}</strong><br><small class="muted">ดาวประจำวัน: ${esc(a.officer.th)}</small></div></div>
+<div class="yj"><p class="y"><b>ดี</b>${esc(a.officer.good)}</p><p class="j"><b>เลี่ยง</b>${esc(a.officer.avoid)}</p></div>
+<p class="today-note">⚠️ วันนี้ชงคนเกิดปี ${BRANCH_ICON[a.clash]}${esc(BRANCH_TH[a.clash])} · 🎨 สีของธาตุประจำวัน: ${esc(ELEM_COLOR[el])}</p>
+<p class="today-more">อยากรู้ว่าวันนี้ดีหรือร้ายสำหรับดวงของคุณเอง? <a href="line/">รับดวงรายวันทางไลน์ ›</a></p>`;
+}
+today();
+
+// ---------- สไลด์แนะนำบริการ: ปัดได้ · เลื่อนเองทุก 6 วินาที · จุดบอกหน้า ----------
+(function slider() {
+  const track = document.getElementById('slides'), dots = document.querySelectorAll('#dots i');
+  if (!track || !dots.length) return;
+  const at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const mark = () => dots.forEach((x, i) => x.classList.toggle('on', i === at()));
+  track.addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true});
+  dots.forEach((x, i) => x.addEventListener('click', () => track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'})));
+  let pause = false;
+  track.addEventListener('pointerdown', () => { pause = true; });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (pause || document.hidden) return;
+    track.scrollTo({left: ((at() + 1) % dots.length) * track.clientWidth, behavior: 'smooth'});
+  }, 6000);
+})();
