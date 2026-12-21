@@ -75,8 +75,8 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(home, /<main>\s*<section class="line-hero"/, 'ส่วนไลน์ต้องอยู่บนสุด');
   assert.match(home, /<nav class="menu"[^>]*><a href="line\/"/, 'เมนูแรกต้องเป็นดวงรายวัน');
   // โลโก้ (เหรียญทอง + กองเหรียญ): หัวเว็บ · ไอคอนแท็บ · รูปตอนแชร์ลิงก์
-  assert.match(home, /class="brand"[^>]*><img class="logo" src="logo.svg"/);
-  assert.match(home, /rel="icon" type="image\/svg\+xml" href="logo.svg"/);
+  assert.match(home, /class="brand"[^>]*><img class="logo" src="logo.webp"[^>]*><img class="name" src="logo-word.webp" alt="ซินแสจู/);
+  assert.match(home, /rel="icon" type="image\/png" href="favicon.png"/);
   assert.match(home, /property="og:image" content="https:\/\/[^"]+og.jpg"/);
   assert.match(home, /class="top-line" href="line\/"/);
   assert.match(home, /class="mid" href="line\/"|href="line\/" class="mid"/);
