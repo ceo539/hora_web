@@ -532,3 +532,130 @@ footer { max-width: var(--wrap); padding: 20px; }
 .faq details p { margin: 0 0 14px; color: #5a4630; }
 @media (max-width: 560px) { .line-hero h2 { font-size: 1.6rem; } .lh-perks { gap: 8px; } .lh-perks i { flex-basis: 34px; height: 34px; font-size: 1.05rem; } .lh-perks b { font-size: .95rem; } }
 .trust i { width: 48px; flex: 0 0 auto; }
+
+/* ==========================================================================
+   ธีมหลัก (ต้นแบบจากเว็บอ้างอิงของเจ้าของ): พื้นขาวอุ่น · ทองเมทัลลิก · น้ำตาลเข้มเอสเปรสโซ
+   ตัวอักษรไม่มีหัวแบบเดียวทั้งเว็บ · หัวข้อบางตัวใหญ่ · ป้ายเล็กเว้นระยะตัวอักษร · ปุ่มเหลี่ยมทองขัดเงา
+   ========================================================================== */
+:root {
+  --serif: "Prompt", sans-serif;
+  --bg: #f8f6f1; --card: #ffffff; --cream: #ffffff; --band: #f3ecdf; --ink: #2b241d; --muted: #8b8176;
+  --line: rgba(160, 128, 72, .28); --espresso: #2a221b;
+  --gold: #b08a4a; --gold-hi: #8c6a2f;
+  --metal: linear-gradient(110deg, #8a6a35 0%, #c8a66a 28%, #f0deb0 48%, #c29d5f 66%, #7f5f2b 100%);
+  --gold-grad: var(--metal); --btn-grad: var(--metal); --line-grad: var(--metal);
+  --radius: 6px; --shadow: 0 6px 22px rgba(60, 45, 25, .07);
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--serif); font-weight: 300; line-height: 1.75; }
+b, strong { font-weight: 600; }
+h1, h2, h3 { font-weight: 400; letter-spacing: 0; }
+
+/* หัวเว็บ: พื้นขาว เส้นทองขัดเงาด้านล่าง */
+.top { background: #fff; border-bottom: 0; box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--metal); }
+.brand { font-weight: 600; }
+.brand b { font-weight: 600; }
+.brand span, .foot-brand span { color: var(--gold); }
+.top .menu a { border-radius: 4px; font-weight: 400; }
+.top .menu a[aria-current="page"] { background: var(--band); color: var(--gold-hi); font-weight: 500; }
+.nav-line { border: 1px solid var(--gold); }
+.top-line { border-radius: 4px; background: var(--metal); color: var(--ink); font-weight: 500; box-shadow: 0 4px 12px rgba(120, 90, 40, .25); border: 0; animation: none; }
+.top-line b { color: var(--ink); font-weight: 600; }
+.menu-b { border-radius: 4px; background: #fff; border-color: transparent; }
+.menu-b i { background: var(--ink); }
+
+/* ปุ่ม: เหลี่ยม ทองขัดเงา ตัวหนังสือเข้ม */
+button, .button, .button.line, #f button[type=submit], .line-hero .button.line, .btn-s {
+  background: var(--metal); background-size: 200% 100%; background-position: 0 0; color: var(--ink); border-radius: 4px; font-weight: 500;
+  box-shadow: 0 8px 20px rgba(120, 90, 40, .22); border: 0; }
+button:hover, .button:hover { background-position: 100% 0; filter: none; }
+.button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--gold); box-shadow: none; }
+
+/* ป้ายเล็กเว้นระยะ + เส้นทองใต้หัวข้อ */
+.kicker { margin: 0 0 6px; font-size: .8rem; font-weight: 400; letter-spacing: .18em; color: var(--gold); }
+.card > .kicker + .h2row, .card > .kicker + h1 { margin-top: 0; }
+.h2row { align-items: flex-end; }
+.h2row h2, .chart-card h1 { font-weight: 400; color: var(--ink); line-height: 1.35; }
+.h2row h2::after, .chart-card h1::after { content: ""; display: block; width: 64px; height: 2px; margin-top: 12px; background: var(--metal); border-radius: 0; }
+.h2row a { color: var(--gold-hi); font-weight: 500; }
+
+/* การ์ด: ขาว มุมเล็ก เงาบาง */
+.card { background: #fff; border: 1px solid rgba(160, 128, 72, .16); border-radius: var(--radius); box-shadow: var(--shadow); }
+.muted { color: var(--muted); }
+
+/* ภาพปกดวงรายวัน: พื้นขาวครีม แถบทองด้านซ้าย */
+.line-hero { border-radius: var(--radius); border: 1px solid rgba(160, 128, 72, .22); border-left: 5px solid transparent; box-shadow: var(--shadow);
+  background: linear-gradient(#fff, #fff) padding-box, var(--metal) border-box;
+  background: linear-gradient(120deg, #ffffff 0%, #fbf7ef 60%, #f3ecdf 100%) padding-box, var(--metal) border-box; }
+.line-hero h2 { font-weight: 400; color: var(--ink); }
+.line-hero h2 em { font-weight: 500; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lh-badge { border-radius: 4px; background: var(--espresso); color: #e9d3a1; font-weight: 400; letter-spacing: .08em; box-shadow: none; }
+.lh-perks i { border-radius: 50%; background: #fff; border: 1px solid var(--line); box-shadow: none; }
+.lh-perks b { font-weight: 500; }
+.lh-chat { border-radius: var(--radius); transform: none; box-shadow: 0 18px 40px rgba(60, 45, 25, .14); }
+.lh-chat .bubble { border-radius: 4px 14px 14px 14px; }
+
+/* แถบมาตรฐาน: น้ำตาลเข้มเอสเปรสโซ ตัวอักษรทอง (แบบแถบเข้มของเว็บต้นแบบ) */
+.trust-band { margin: 16px 0; padding: 36px 28px; background: var(--espresso); color: #e9e2d6; border-radius: var(--radius); text-align: center; }
+.trust-band .kicker { color: #c9a86a; }
+.trust-band h2 { margin: 0 0 22px; font-weight: 300; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.35; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.trust-band .trust { margin: 0; text-align: left; }
+.trust p { background: rgba(255, 255, 255, .04); border: 1px solid rgba(201, 168, 106, .3); border-radius: 4px; box-shadow: none; }
+.trust i { background: transparent; border: 1px solid rgba(201, 168, 106, .55); }
+.trust b { color: #f3e6c8; font-weight: 500; }
+.trust small { color: #b5aa9a; }
+@media (max-width: 560px) { .trust-band { padding: 28px 14px; } .trust-band .trust p { text-align: center; } }
+
+/* ไอคอนบริการ */
+.icon-grid a { font-weight: 400; color: var(--ink); }
+.icon-grid i { background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(60, 45, 25, .08); }
+.icon-grid a.hot i { background: var(--metal); border: 0; }
+.icon-grid a.hot { color: var(--gold-hi); font-weight: 500; }
+
+/* สไลด์: พื้นทองขัดเงาอ่อน แบบแถบ "ไลฟ์สไตล์" ของต้นแบบ */
+.slides { border-radius: var(--radius); border: 0; }
+.slide-brown, .slide-red { background: linear-gradient(110deg, #e9d6ad 0%, #d9bc85 35%, #f3e4c2 55%, #c9a66a 100%); }
+.slide-green { background: linear-gradient(110deg, #efe3cf 0%, #e3cba4 40%, #f6ecdc 60%, #d6b98c 100%); }
+.slide .kicker { color: #6e5227; letter-spacing: .22em; }
+.slide b { font-weight: 400; color: var(--ink); }
+.slide > span:not(.kicker):not(.btn-s):not(.slide-ico) { color: #4a3b2a; }
+.btn-s { background: transparent; color: var(--ink); box-shadow: none; padding: 4px 0; border-radius: 0; border-bottom: 1.5px solid var(--ink); font-weight: 500; }
+.dots i { border-radius: 4px; }
+.dots i.on { background: var(--metal); }
+
+/* ปฏิทินวันนี้ · คลังคำอ่าน · ขั้นตอน · ถามตอบ */
+.cal { border-radius: 4px; }
+.cal-d { background: var(--band); }
+.cal-d b { font-weight: 400; }
+.yj .y, .yj .j, .today-more { border-radius: 4px; }
+.today-more { background: var(--band); border-color: transparent; }
+.rows i { border-radius: 4px; background: #fff; border: 1px solid var(--line); }
+.rows b { font-weight: 500; }
+.rows em { background: var(--band); border-radius: 4px; }
+.how-steps li { border-radius: 4px; background: #fff; border: 1px solid rgba(160, 128, 72, .18); border-left: 3px solid var(--gold); }
+.how-steps i { background: var(--espresso); color: #e9d3a1; font-weight: 400; box-shadow: none; }
+.how-steps b { font-weight: 500; }
+.faq summary { font-weight: 500; }
+.faq summary::after { color: var(--gold); font-weight: 300; }
+input, select { border-radius: 4px; border-color: rgba(160, 128, 72, .3); font-weight: 400; }
+form > label { font-weight: 500; color: var(--ink); }
+
+/* ท้ายเว็บ */
+footer { border-top: 0; position: relative; }
+footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 2px; background: var(--metal); }
+.foot-h { color: var(--gold-hi); font-weight: 500; letter-spacing: .12em; }
+.foot-brand { font-weight: 600; }
+
+/* ปุ่มลอยบนจอคอม */
+.fab-line { border-radius: 4px !important; background: var(--metal) !important; color: var(--ink) !important; border: 0 !important; box-shadow: 0 10px 28px rgba(60, 45, 25, .25) !important; }
+.fab-line small { color: #4a3b2a !important; }
+
+/* แถบล่างมือถือ: สองปุ่มใหญ่ (เข้ม · ทอง) แบบเว็บต้นแบบ */
+@media (max-width: 760px) {
+  .tabbar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 10px; background: rgba(255, 255, 255, .96); border-top: 1px solid rgba(160, 128, 72, .18); align-items: stretch; }
+  .tabbar a, .tabbar a.mid { flex: 1; flex-direction: row; justify-content: center; gap: 8px; min-height: 50px; border-radius: 6px; font-size: 1rem; font-weight: 500; }
+  .tabbar a.dark { background: var(--espresso); color: #fff; }
+  .tabbar a.mid { background: var(--metal); color: var(--ink); box-shadow: 0 6px 16px rgba(120, 90, 40, .25); }
+  .tabbar a i, .tabbar a.mid i { width: auto; height: auto; margin: 0; background: none; box-shadow: none; font-size: 1.15rem; border: 0; }
+  body { padding-bottom: 80px; }
+}

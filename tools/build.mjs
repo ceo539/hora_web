@@ -73,7 +73,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <link rel="apple-touch-icon" href="${up}icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
@@ -92,8 +92,7 @@ ${body}
 </div>
 <p class="muted">${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
 ${here === 'line' ? '' : `<a class="fab-line" href="${up}line/"><i aria-hidden="true">☀️</i><span>ดวงรายวันทางไลน์<small>ทดลองฟรี ${PLAN.trialDays} วัน</small></span></a>`}
-<nav class="tabbar" aria-label="เมนูลัด">${[['home', '🏠', 'หน้าแรก', ''], ['library', '📚', 'คลัง', 'library/'], ['line', '☀️', 'ดวงรายวัน', 'line/'], ['chart', '☯️', 'ตั้งดวง', '#chart']].map(([k, i, t, u]) =>
-    `<a href="${up}${u}"${k === 'line' ? ` class="mid${k === here ? ' on" aria-current="page' : ''}"` : k === here ? ' class="on" aria-current="page"' : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}<label for="menu-t"><i aria-hidden="true">☰</i>เมนู</label></nav>
+<nav class="tabbar" aria-label="เมนูลัด"><a class="dark" href="${up}#chart"><i aria-hidden="true">☯️</i>ดูดวงฟรี</a>${here === 'line' ? `<a class="mid on" aria-current="page" href="${up}line/"><i aria-hidden="true">☀️</i>สมัครดวงรายวัน</a>` : `<a class="mid" href="${up}line/"><i aria-hidden="true">☀️</i>ดวงรายวันทางไลน์</a>`}</nav>
 </body>
 </html>
 `;
@@ -171,8 +170,9 @@ function homeBody(h, data, counts, totals) {
   ];
   return `
 ${lineHero()}
-<section class="trust" aria-label="ทำไมต้องซินแสจู">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</section>
+<section class="trust-band" aria-label="ทำไมต้องซินแสจู"><p class="kicker">มาตรฐานของเรา</p><h2>ดวงของคุณ<br>คำนวณจริง ไม่เหมารวม</h2><div class="trust">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</div></section>
 <section id="chart" class="card chart-card">
+<p class="kicker">ดูดวงฟรี · ไม่ต้องสมัคร</p>
 <h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
 <p class="muted">กรอกวันเวลาเกิด ตั้งดวงทันที พร้อมคำอ่านเฉพาะดวงของคุณ ไม่ต้องสมัคร คำนวณในเครื่องของคุณ</p>
 <form id="f" autocomplete="off">
@@ -191,19 +191,23 @@ ${lineHero()}
 <div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
-<div class="h2row"><h2>🏮 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
+<p class="kicker">ปฏิทิน · อัปเดตทุกวัน</p>
+<div class="h2row"><h2>ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
 <div id="today-body"><p class="muted">กำลังคำนวณ…</p></div>
 </section>
 <section class="card">
-<div class="h2row"><h2>📚 คลังคำอ่าน</h2><a href="library/">ดูทั้งหมด ›</a></div>
+<p class="kicker">คลังคำอ่าน · อ่านฟรีทุกหน้า</p>
+<div class="h2row"><h2>ความรู้ดวงจีน ครบทุกหมวด</h2><a href="library/">ดูทั้งหมด ›</a></div>
 <p class="muted">คำอ่านดวงจีน ${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านได้ฟรีทุกหน้า</p>
 ${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, totals, '')}
 </section>
 <section class="card how">
+<p class="kicker">เริ่มต้น</p>
 <div class="h2row"><h2>ใช้งานง่าย 3 ขั้นตอน</h2></div>
 <ol class="how-steps">${steps.map(([n, t, d]) => `<li><i aria-hidden="true">${n}</i><b>${t}</b><small>${d}</small></li>`).join('')}</ol>
 </section>
 <section class="card faq">
+<p class="kicker">ถามตอบ</p>
 <div class="h2row"><h2>คำถามที่พบบ่อย</h2></div>
 ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 </section>
