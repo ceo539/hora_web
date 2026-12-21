@@ -734,4 +734,7 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 html, body { overflow-x: clip; }
 .slider.cover { width: 100vw; max-width: none; margin: 0 0 16px calc(50% - 50vw); }
 .cover .slides { border-radius: 0; box-shadow: none; border: 0; }
-.cover-slide { max-height: calc(100svh - 150px); min-height: 0; }
+.cover-slide { max-height: none; min-height: 0; aspect-ratio: auto; height: min(55.8vw, 380px); position: relative; overflow: hidden; }
+/* ภาพปกเตี้ยลง: แสดงภาพเต็มไม่ตัดข้อความ · ด้านข้างเติมด้วยภาพเดียวกันแบบเบลอ */
+.cover-slide img { position: relative; object-fit: contain; }
+.cover-slide img.cover-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(.55); }

@@ -71,7 +71,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(home, /id="today-body"/, 'ปฏิทินมงคลวันนี้');
   assert.match(home, /class="icon-grid"/);
   // ดวงรายวันทางไลน์ = บริการหลัก: เป็นส่วนแรกของหน้าแรก + ปุ่มบนแถบหัว + ปุ่มกลางแถบล่าง
-  assert.match(home, /<main>\s*<section class="slider cover"[^>]*>\s*<div class="slides"><a class="cover-slide" href="line\/"><img src="cover\/line\.webp"/, 'ภาพปกต้องอยู่บนสุด และภาพแรกเป็นดวงรายวันทางไลน์');
+  assert.match(home, /<main>\s*<section class="slider cover"[^>]*>\s*<div class="slides"><a class="cover-slide" href="line\/"><img class="cover-bg"[^>]*><img src="cover\/line\.webp"/, 'ภาพปกต้องอยู่บนสุด และภาพแรกเป็นดวงรายวันทางไลน์');
   assert.match(home, /<\/section>\s*<section class="card icons"[\s\S]*?<\/section>\s*<section class="line-hero"/, 'แถวเหรียญต่อจากภาพปก แล้วจึงส่วนไลน์');
   for (const k of ['line', 'chart', 'phone']) for (const f of [`${k}.webp`, `${k}-s.webp`]) assert.ok(fs.existsSync(path.join(out, 'cover', f)), `ต้องมี cover/${f}`);
   assert.match(home, /<nav class="menu"[^>]*><a href="line\/"/, 'เมนูแรกต้องเป็นดวงรายวัน');
