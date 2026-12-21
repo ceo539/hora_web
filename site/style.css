@@ -340,3 +340,60 @@ h2.sec small { font-family: "Noto Sans Thai", sans-serif; font-weight: 400; font
     background: var(--btn-grad); box-shadow: 0 4px 12px rgba(176, 132, 52, .4); border: 3px solid #fffaf0; }
   .tabbar a.mid { color: var(--gold-hi); font-weight: 700; }
 }
+
+/* ---------- ดวงรายวันทางไลน์: บริการหลัก ต้องเด่นที่สุดทุกหน้า ---------- */
+:root { --line-g: #06c755; --line-grad: linear-gradient(135deg, #3fd16b, #06c755 60%, #05a648); }
+.top-line { margin-left: auto; white-space: nowrap; text-decoration: none; color: #fff; font-weight: 700; font-size: .92rem; padding: 6px 14px; border-radius: 999px;
+  background: var(--line-grad); box-shadow: 0 3px 10px rgba(6, 199, 85, .35); animation: pulse-g 2.4s ease-in-out infinite; }
+.top-line b { color: #fff7c8; }
+.top-line + .menu-t + .menu-b + .menu { margin-left: 8px; }
+@keyframes pulse-g { 0%, 100% { box-shadow: 0 3px 10px rgba(6, 199, 85, .35); } 50% { box-shadow: 0 3px 18px rgba(6, 199, 85, .7); } }
+@media (prefers-reduced-motion: reduce) { .top-line { animation: none; } }
+.button.big { font-size: 1.12rem; padding: 14px 28px; }
+
+.line-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: center; margin: 0 0 18px; padding: 24px; border-radius: 20px; color: #fff;
+  background: radial-gradient(circle at 85% 15%, rgba(255, 233, 176, .35), transparent 45%), linear-gradient(135deg, #0b6b3a, #0f8f4a 55%, #b0832f);
+  box-shadow: 0 10px 30px rgba(11, 107, 58, .28); border: 2px solid #e6c27a; }
+.line-hero h2 { margin: 6px 0 8px; font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.25; color: #fff7c8; }
+.lh-badge { display: inline-block; margin: 0; padding: 4px 12px; border-radius: 999px; background: #fff7c8; color: #7a4d0c; font-weight: 700; font-size: .92rem; }
+.lh-sub { margin: 0 0 12px; opacity: .95; }
+.lh-perks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lh-perks li { display: flex; gap: 8px; align-items: center; }
+.lh-perks i { flex: 0 0 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.2rem; background: rgba(255, 255, 255, .18); }
+.lh-perks b { display: block; line-height: 1.3; }
+.lh-perks small { opacity: .85; }
+.lh-cta { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.line-hero .button.line { background: #fff; color: #078a3c; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); }
+.lh-price { font-size: .9rem; opacity: .9; }
+.lh-chat { transform: rotate(1.5deg); }
+@media (max-width: 760px) {
+  .line-hero { grid-template-columns: 1fr; padding: 18px; }
+  .lh-chat { display: none; }
+  .lh-cta .button { width: 100%; text-align: center; }
+}
+
+.daily { display: flex; gap: 12px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 12px 0 0; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #e9f9ef, #fff6e0); border: 2px solid var(--line-g); }
+.daily p { margin: 0; flex: 1 1 260px; }
+.today-more { display: flex; gap: 10px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #e9f9ef; border: 1px solid rgba(6, 199, 85, .45); }
+.today-more p { margin: 0; flex: 1 1 240px; }
+.promo { border: 2px solid var(--line-g); }
+
+.icon-grid a.hot i { background: var(--line-grad); border-color: #e6c27a; box-shadow: 0 4px 12px rgba(6, 199, 85, .35); }
+.icon-grid a.hot { font-weight: 700; color: #078a3c; }
+
+.fab-line { display: none; }
+@media (min-width: 761px) {
+  .fab-line { display: flex; gap: 10px; align-items: center; position: fixed; right: 20px; bottom: 20px; z-index: 3; padding: 10px 18px 10px 12px; border-radius: 999px;
+    background: var(--line-grad); color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 8px 24px rgba(6, 199, 85, .4); border: 2px solid #fff7c8; }
+  .fab-line i { font-style: normal; font-size: 1.6rem; }
+  .fab-line span { display: flex; flex-direction: column; line-height: 1.25; }
+  .fab-line small { font-weight: 400; color: #fff7c8; }
+  .fab-line:hover { filter: brightness(1.06); transform: translateY(-2px); }
+}
+@media (max-width: 760px) {
+  .tabbar a.mid i { background: var(--line-grad); box-shadow: 0 4px 12px rgba(6, 199, 85, .45); }
+  .tabbar a.mid { color: #078a3c; }
+  .top-line { font-size: .82rem; padding: 5px 10px; }
+}
+@media (max-width: 440px) { .top-line b { display: none; } .top { gap: 8px; } }

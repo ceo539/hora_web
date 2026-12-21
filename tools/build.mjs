@@ -45,7 +45,7 @@ const promo = up => `<section class="card promo">
 <h2>รู้ก่อนทุกเช้า วันนี้ควรทำอะไร ควรเลี่ยงอะไร</h2>
 <p>ดวงประจำวันที่คำนวณจากดวงสี่เสาของคุณเอง ส่งตรงทางไลน์ทุกเช้า ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
 <div class="promo-price"><p><b>ทดลองฟรี ${PLAN.trialDays} วัน</b><br><small>จากนั้นเดือนละ ${PLAN.price} บาท</small></p>
-<a class="button" href="${up}line/">ดูรายละเอียด</a></div>
+<a class="button line" href="${up}line/">สมัครดวงรายวัน</a></div>
 </section>`;
 const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
@@ -70,6 +70,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 </head>
 <body>
 <header class="top"><a class="brand" href="${up}">🐷 ซินแสจู ☯️ <span>ปาจื้อ</span></a>
+${here === 'line' ? '' : `<a class="top-line" href="${up}line/">☀️ ดวงรายวัน <b>ฟรี ${PLAN.trialDays} วัน</b></a>`}
 <input type="checkbox" id="menu-t" class="menu-t" aria-label="เปิดเมนู"><label for="menu-t" class="menu-b" aria-hidden="true"><i></i><i></i><i></i></label>
 <nav class="menu" aria-label="เมนูหลัก">${MENU.map(([k, t, u]) =>
     `<a href="${up}${u}"${k === here ? ' aria-current="page"' : ''}${k === 'line' ? ' class="nav-line"' : ''}>${t}</a>`).join('')}</nav></header>
@@ -82,8 +83,9 @@ ${body}
 <div><p class="foot-h">ซินแสจู</p><a href="${up}line/">ดวงรายวันทางไลน์</a><a href="${up}about/">เกี่ยวกับเรา</a><a href="${up}contact/">ติดต่อเรา</a></div>
 </div>
 <p class="muted">${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
-<nav class="tabbar" aria-label="เมนูลัด">${[['home', '🏠', 'หน้าแรก', ''], ['library', '📚', 'คลัง', 'library/'], ['chart', '☯️', 'ตั้งดวง', '#chart'], ['line', '☀️', 'รายวัน', 'line/']].map(([k, i, t, u]) =>
-    `<a href="${up}${u}"${k === 'chart' ? ' class="mid"' : k === here ? ' class="on" aria-current="page"' : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}<label for="menu-t"><i aria-hidden="true">☰</i>เมนู</label></nav>
+${here === 'line' ? '' : `<a class="fab-line" href="${up}line/"><i aria-hidden="true">☀️</i><span>ดวงรายวันทางไลน์<small>ทดลองฟรี ${PLAN.trialDays} วัน</small></span></a>`}
+<nav class="tabbar" aria-label="เมนูลัด">${[['home', '🏠', 'หน้าแรก', ''], ['library', '📚', 'คลัง', 'library/'], ['line', '☀️', 'ดวงรายวัน', 'line/'], ['chart', '☯️', 'ตั้งดวง', '#chart']].map(([k, i, t, u]) =>
+    `<a href="${up}${u}"${k === 'line' ? ` class="mid${k === here ? ' on" aria-current="page' : ''}"` : k === here ? ' class="on" aria-current="page"' : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}<label for="menu-t"><i aria-hidden="true">☰</i>เมนู</label></nav>
 </body>
 </html>
 `;
@@ -134,19 +136,15 @@ const SET_DESC = {
 function homeBody(h, data, counts, totals) {
   const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
   const slides = [
-    ['slide-red', 'บริการใหม่', 'ดวงรายวันส่งตรงทางไลน์', 'รู้ทุกเช้าว่าวันนี้ควรทำอะไร ควรเลี่ยงอะไร ทดลองฟรี ' + PLAN.trialDays + ' วัน', 'line/', 'ดูรายละเอียด', '☀️'],
     ['slide-brown', 'ดวงรายปี', 'ปีนี้ดวงคุณขึ้นหรือลง', 'ตั้งดวงแล้วเลือกดูได้ทุกปี พร้อมวัยจรสิบปีของคุณ', '#chart', 'ดูดวงปีของฉัน', '🗓️'],
     ['slide-green', 'ดวงคู่', 'เข้ากันแค่ไหน ดูได้ใน 1 นาที', 'คะแนนความเข้ากัน และแนวโน้มความสัมพันธ์สิบปีข้างหน้า', 'match/', 'เทียบดวงคู่', '💞']
   ];
   const icons = [
-    ['☯️', 'ดูดวงฟรี', '#chart'], ['💞', 'ดวงคู่', 'match/'], ['📱', 'เบอร์มงคล', 'phone/'], ['☀️', 'ดวงรายวัน', 'line/'],
+    ['☀️', 'ดวงรายวัน', 'line/', 'hot'], ['☯️', 'ดูดวงฟรี', '#chart'], ['💞', 'ดวงคู่', 'match/'], ['📱', 'เบอร์มงคล', 'phone/'],
     ['🗓️', 'ดวงรายปี', SETS['flow-year'].dir + '/'], ['⚖️', 'ธาตุเสริม', SETS.yongshen.dir + '/'], ['🎵', 'ธาตุชีวิต', SETS.nayin.dir + '/'], ['📚', 'คลังคำอ่าน', 'library/']
   ];
   return `
-<section class="slider" aria-label="แนะนำบริการ">
-<div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
-<div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
-</section>
+${lineHero()}
 <section id="chart" class="card chart-card">
 <h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
 <p class="muted">กรอกวันเวลาเกิด ตั้งดวงทันที พร้อมคำอ่านเฉพาะดวงของคุณ ไม่ต้องสมัคร คำนวณในเครื่องของคุณ</p>
@@ -159,21 +157,15 @@ function homeBody(h, data, counts, totals) {
 <div id="out" aria-live="polite"></div>
 </section>
 <section class="card icons" aria-label="บริการทั้งหมด">
-<div class="icon-grid">${icons.map(([i, t, u]) => `<a href="${u}"><i aria-hidden="true">${i}</i>${t}</a>`).join('')}</div>
+<div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}</div>
+</section>
+<section class="slider" aria-label="แนะนำบริการ">
+<div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
+<div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
 <div class="h2row"><h2>📅 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
 <div id="today-body"><p class="muted">กำลังคำนวณ…</p></div>
-</section>
-<section class="card member">
-<div class="h2row"><h2>👑 สมาชิกดวงรายวัน</h2><small class="muted">เดือนละ ${PLAN.price} บาท</small></div>
-<ul class="perks">
-<li><i>☀️</i><span><b>ดวงทุกเช้า</b><small>ส่งตรงทางไลน์</small></span></li>
-<li><i>🎨</i><span><b>สีและทิศมงคล</b><small>เฉพาะดวงคุณ</small></span></li>
-<li><i>⏰</i><span><b>ช่วงเวลาดี</b><small>นัดหมายเรื่องสำคัญ</small></span></li>
-<li><i>⚠️</i><span><b>เตือนวันชง</b><small>รู้ก่อน เลี่ยงได้</small></span></li>
-</ul>
-<p class="cta"><a class="button" href="line/">ทดลองฟรี ${PLAN.trialDays} วัน</a></p>
 </section>
 <section class="card">
 <div class="h2row"><h2>📚 คลังคำอ่าน</h2><a href="library/">ดูทั้งหมด ›</a></div>
@@ -182,6 +174,24 @@ ${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, total
 </section>
 <script src="engine/hora.js"></script>
 <script type="module" src="app.js"></script>`;
+}
+
+// ส่วนเด่นที่สุดของหน้าแรก: ดวงรายวันทางไลน์ (บริการหลักของซินแสจู)
+function lineHero() {
+  const perks = [['☀️', 'ดวงทุกเช้า', 'ส่งตรงทางไลน์'], ['🎨', 'สีและทิศมงคล', 'เฉพาะดวงคุณ'], ['⏰', 'ช่วงเวลาดี', 'นัดหมายเรื่องสำคัญ'], ['⚠️', 'เตือนวันชง', 'รู้ก่อน เลี่ยงได้']];
+  return `<section class="line-hero" aria-label="ดวงรายวันทางไลน์">
+<div class="lh-main">
+<p class="lh-badge">🎁 ทดลองฟรี ${PLAN.trialDays} วัน</p>
+<h2>ดวงรายวัน<br>ส่งตรงทางไลน์ทุกเช้า</h2>
+<p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร คำนวณจากดวงสี่เสาของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
+<ul class="lh-perks">${perks.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
+<p class="lh-cta"><a class="button line big" href="line/">สมัครดวงรายวัน ฟรี ${PLAN.trialDays} วัน</a><span class="lh-price">จากนั้นเดือนละ ${PLAN.price} บาท · ยกเลิกได้</span></p>
+</div>
+<div class="chat lh-chat" aria-hidden="true">
+<p class="bubble"><b>☀️ ดวงวันนี้ของคุณ</b><br>ธาตุของวันเสริมดวงคุณ เหมาะเริ่มงานใหม่และเจรจา<br>✅ ควรทำ: นัดคุยงาน<br>⚠️ ควรเลี่ยง: ใช้เงินก้อนใหญ่ช่วงบ่าย<br>🎨 สีมงคล: ฟ้า ดำ</p>
+<p class="muted"><small>ตัวอย่างข้อความ</small></p>
+</div>
+</section>`;
 }
 
 // แถวหมวด (ไอคอน · ชื่อ · คำอธิบาย · จำนวน)

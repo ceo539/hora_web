@@ -71,6 +71,10 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.doesNotMatch(home, /majo/);
   assert.match(home, /id="today-body"/, 'ปฏิทินมงคลวันนี้');
   assert.match(home, /class="icon-grid"/);
+  // ดวงรายวันทางไลน์ = บริการหลัก: เป็นส่วนแรกของหน้าแรก + ปุ่มบนแถบหัว + ปุ่มกลางแถบล่าง
+  assert.match(home, /<main>\s*<section class="line-hero"/, 'ส่วนไลน์ต้องอยู่บนสุด');
+  assert.match(home, /class="top-line" href="line\/"/);
+  assert.match(home, /class="mid" href="line\/"|href="line\/" class="mid"/);
   assert.match(home, /href="year-forecast\/"/, 'ลิงก์ดวงรายปี');
   const lib = fs.readFileSync(path.join(out, 'library/index.html'), 'utf8');
   assert.match(lib, /href="\.\.\/day-master\/jia-yin\/"/, 'ตารางลัดลิงก์ถึงหน้าคำอ่าน');
