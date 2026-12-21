@@ -32,8 +32,9 @@ export const CONTACT = {
 };
 // เมนูหลัก: [key, ข้อความ, ที่อยู่ (สัมพัทธ์จากรากเว็บ)]
 const MENU = [
+  ['line', 'ดวงรายวัน', 'line/'],   // บริการหลัก → อันดับแรกเสมอ
   ['home', 'ดูดวงฟรี', ''], ['match', 'ดวงคู่', 'match/'], ['phone', 'เบอร์มงคล', 'phone/'],
-  ['line', 'ดวงรายวัน', 'line/'], ['library', 'คลังคำอ่าน', 'library/'],
+  ['library', 'คลังคำอ่าน', 'library/'],
   ['about', 'เกี่ยวกับเรา', 'about/'], ['contact', 'ติดต่อเรา', 'contact/']
 ];
 const lineButton = (text = 'เพิ่มเพื่อนไลน์ · ทดลองฟรี ' + PLAN.trialDays + ' วัน') => LINE_URL
