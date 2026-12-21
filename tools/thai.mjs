@@ -8,8 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {readContent, writeContent, loadHora, SET_ORDER} from './lib.mjs';
 import {zhToSymbol} from '../site/zh.js';
 
-// ละติน (รวมเวียดนาม) · ซีริลลิก · คานะ · ฮันกึล · อักษรจีน · สัญลักษณ์ LaTeX
-export const FOREIGN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF$\\]/;
+// ละติน (รวมเวียดนาม) · กรีก · ซีริลลิก · ฮีบรู/อาหรับ · อักษรอินเดีย/สิงหล · ลาว · พม่า · เขมร · คานะ · ฮันกึล · อักษรจีน · สัญลักษณ์ LaTeX
+export const FOREIGN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0590-\u06FF\u0900-\u0DFF\u0E80-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF$\\]/;
 
 const EN = String.raw`[A-Za-z][A-Za-z0-9.'’&+\-]*(?:[ ,/&+\-]+[A-Za-z0-9][A-Za-z0-9.'’&+\-]*)*`;
 const PAREN_EN = new RegExp(String.raw` ?\(\s*(?:${EN})\s*\)`, 'g');   // หมดไฟ (Burnout) → หมดไฟ
