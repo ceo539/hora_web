@@ -85,7 +85,6 @@ function homeBody(h, data, counts) {
 <label>วันเกิด <input type="date" name="date" required min="1900-01-01" max="2100-12-31"></label>
 <label><span class="lab">เวลาเกิด <small class="inline"><input type="checkbox" name="notime" aria-label="ไม่ทราบเวลาเกิด"> ไม่ทราบ</small></span><input type="time" name="time"></label>
 <label>เพศ <select name="gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
-<label>ระบบคำนวณ <select name="system"><option value="zhongqi">เดือนตัดที่ 中氣 · ยาม 子 00–02 น.</option><option value="jieqi">เดือนตัดที่ 節氣 · ยาม 子 23–01 น.</option></select></label>
 <button type="submit">ตั้งดวง</button>
 </form>
 <div id="out" aria-live="polite"></div>

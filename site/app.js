@@ -48,9 +48,8 @@ async function readingBlock(set, key, heading) {
 async function show(v) {
   let chart;
   try {
-    // ไม่ส่ง system = ค่าเริ่มต้นของตัวคำนวณ (ตัดเดือนที่ 中氣) · 'standard' = ตัดเดือนที่ 節氣
-    chart = window.HoraLib().chart(Object.assign({birthDate: v.date, birthTime: v.notime ? '' : v.time, gender: v.gender},
-      v.system === 'jieqi' ? {system: 'standard'} : {}));
+    // ใช้ระบบเดียว: ค่าเริ่มต้นของตัวคำนวณ (เดือนตัดที่ 中氣 · ยาม 子 00–02 น.) — ไม่ส่ง system
+    chart = window.HoraLib().chart({birthDate: v.date, birthTime: v.notime ? '' : v.time, gender: v.gender});
   } catch (e) {
     out.innerHTML = `<p class="error">${esc(e.message.replace(/^Hora API:\s*/, ''))}</p>`;
     return;
@@ -77,7 +76,7 @@ ${timeKnown ? '' : '<p class="muted">ไม่ทราบเวลาเกิ�
 form.notime.addEventListener('change', () => { form.time.disabled = form.notime.checked; });
 form.addEventListener('submit', ev => {
   ev.preventDefault();
-  const v = {date: form.date.value, time: form.time.value, notime: form.notime.checked, gender: form.gender.value, system: form.system.value};
+  const v = {date: form.date.value, time: form.time.value, notime: form.notime.checked, gender: form.gender.value};
   if (!v.date) return;
   store.set(v);
   show(v);
@@ -90,5 +89,4 @@ if (last && last.date) {
   form.notime.checked = !!last.notime;
   form.time.disabled = !!last.notime;
   form.gender.value = last.gender || 'ชาย';
-  form.system.value = last.system === 'jieqi' ? 'jieqi' : 'zhongqi';
 }

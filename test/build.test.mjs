@@ -46,7 +46,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(home, /href="day-master\/jia-yin\/"/);
   assert.match(home, /<script src="engine\/hora\.js"><\/script>/);
   assert.match(home, /1\/120/);
-  assert.match(home, /<option value="zhongqi">เดือนตัดที่ 中氣/);
+  assert.doesNotMatch(home, /name="system"/, 'ใช้ระบบคำนวณเดียว ไม่มีตัวเลือก');
   assert.doesNotMatch(home, /majo/);
   const data = JSON.parse(fs.readFileSync(path.join(out, 'data/dm-season.json'), 'utf8'));
   assert.deepEqual(Object.keys(data), ['甲-寅']);
