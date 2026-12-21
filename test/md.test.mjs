@@ -38,3 +38,11 @@ test('retime: คำอ่าน流年 (ใช้ร่วมทุก 60 ปี
   assert.equal(retime(e, 2076).title, 'ปี 丙申 (พ.ศ. 2619 · วอก) สำหรับ日主 丁 (ไฟ-)');
   assert.deepEqual(retime({title: 'ไม่มีปี', text: 'a'}, 2020), {title: 'ไม่มีปี', text: 'a'});
 });
+
+test('คำแปลศัพท์: ครั้งแรกที่เจอ · ในตัวหนาหัวข้อยังเป็นหัวข้อ · มีวงเล็บอยู่แล้วไม่ซ้ำ', () => {
+  const html = renderMd('**เจียไช้**\nมี เจียไช้ อีก · 🌳ไม้หยาง (ต้นไม้ใหญ่) · ก้านแฝง กับ ก้านปี');
+  assert.match(html, /<h3>เจียไช้ <span class="gloss">\(ดาวทรัพย์ประจำ\)<\/span><\/h3>/);
+  assert.equal((html.match(/ดาวทรัพย์ประจำ/g) || []).length, 1, 'แปลครั้งเดียว');
+  assert.doesNotMatch(html, /ไม้ใหญ่\)<\/span>/, 'มีวงเล็บอธิบายแล้ว');
+  assert.match(html, /ก้านแฝง <span class="gloss">\(ธาตุที่ซ่อนอยู่\)<\/span> กับ ก้านปี <span class="gloss">\(ธาตุหลักของปี\)<\/span>/);
+});

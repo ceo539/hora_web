@@ -733,3 +733,5 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 .topic-more { margin-top: 16px; }
 .chips a { display: inline-block; padding: 8px 14px; border: 1px solid rgba(176, 138, 74, .45); background: #fff; color: var(--ink); text-decoration: none; }
 .chips a:hover, .chips a:focus-visible { background: var(--metal); }
+/* คำแปลศัพท์ดวงจีนในคำอ่าน (site/md.js gloss) */
+.gloss { font-weight: 400; font-size: .88em; color: #8a6d3b; white-space: nowrap; }
