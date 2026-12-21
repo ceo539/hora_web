@@ -18,7 +18,7 @@ import {ROOT, SETS, SET_ORDER, loadHora, readContent, browserBundle, slugOf, pag
 import {escapeHtml as esc, renderMd, plainSummary} from '../site/md.js';
 
 export const SITE_NAME = 'ซินแสหมู — ดูดวงจีน 八字';
-const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดย AI จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
+const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 function layout({title, desc, body, depth = 0, canonical, root}) {
   const up = root || '../'.repeat(depth);   // 404.html ถูกเสิร์ฟจากทุก path → ใช้ URL เต็ม
@@ -127,7 +127,7 @@ export const TOOLS = {
     desc: 'วิเคราะห์เบอร์โทรศัพท์ฟรี: คะแนนคู่เลข ดาวประจำเลข คำพยากรณ์ ธาตุ河圖ของเบอร์ และเทียบกับธาตุเสริม (用神) ในดวงจีนของคุณ',
     intro: 'กรอกเบอร์โทร (ดู 8 หลักท้าย) ระบบจะให้คะแนนคู่เลขทีละคู่ และถ้าคุณตั้งดวงไว้ที่หน้าแรกแล้ว จะเทียบธาตุของเบอร์กับธาตุเสริมในดวงให้ด้วย',
     form: () => `<form id="f" autocomplete="off">
-<label>เบอร์โทร <input type="tel" name="number" inputmode="tel" placeholder="08x-xxx-xxxx" required maxlength="20"></label>
+<label>เบอร์โทร <input type="tel" name="number" inputmode="tel" placeholder="เช่น 081-234-5678" required maxlength="20"></label>
 <label class="check"><input type="checkbox" name="chart" checked> เทียบกับดวงของฉัน <small class="muted">(ดวงที่ตั้งไว้ในเครื่องนี้)</small></label>
 <button type="submit">วิเคราะห์</button></form>`,
     sets: ['phone']
@@ -159,7 +159,7 @@ function itemBody(setKey, key, e, nav, related) {
 <nav class="crumbs"><a href="${up}">หน้าแรก</a> › <a href="../">${esc(SETS[setKey].label)}</a></nav>
 <article class="card reading">
 <h1>${esc(e.title)}</h1>
-${e.reviewed ? '<p class="badge ok">✔ ตรวจทานโดยซินแสแล้ว</p>' : '<p class="badge">AI เขียน · ยังไม่ได้ตรวจทาน</p>'}
+${e.reviewed ? '<p class="badge ok">✔ ตรวจทานโดยซินแสแล้ว</p>' : '<p class="badge">เอไอเขียน · ยังไม่ได้ตรวจทาน</p>'}
 <details class="facts-box"><summary>ข้อมูลที่ระบบคำนวณ (ใช้เป็นฐานของคำอ่าน)</summary>${factsHtml(e.facts)}</details>
 ${renderMd(e.text)}
 </article>
