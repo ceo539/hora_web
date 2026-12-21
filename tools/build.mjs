@@ -186,7 +186,7 @@ ${lineHero()}
 <section class="trust-band" aria-label="ทำไมต้องซินแสจู"><p class="kicker">มาตรฐานของเรา</p><h2>ดวงของคุณ<br>คำนวณจริง ไม่เหมารวม</h2><div class="trust">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</div></section>
 <section id="chart" class="card chart-card">
 <p class="kicker">ดูดวงฟรี · ไม่ต้องสมัคร</p>
-<h1>ดูดวงวันเดือนปีเกิด ฟรี</h1>
+<h2>ดูดวงวันเดือนปีเกิด ฟรี</h2>
 <p class="muted">กรอกชื่อ วันเกิด และเวลาเกิด รู้ตัวตน ความรัก การงาน การเงิน และสุขภาพของคุณทันที ไม่ต้องสมัคร</p>
 ${birthForm({topic: 'all', button: 'ดูดวงฟรี'})}
 <div id="out" aria-live="polite"></div>
@@ -231,8 +231,8 @@ function lineHero() {
   return `<section class="line-hero" aria-label="ดวงรายวันทางไลน์">
 <div class="lh-main">
 <p class="lh-badge">🎁 ทดลองฟรี ${PLAN.trialDays} วัน</p>
-<h2>ดวงรายวัน<br><em>ส่งตรงทางไลน์ทุกเช้า</em></h2>
-<p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร คำนวณจากดวงสี่เสาของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
+<h1>ดูดวงรายวัน รู้ล่วงหน้า<br><em>ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน</em></h1>
+<p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร เฉพาะดวงของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
 <ul class="lh-perks">${perks.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
 <p class="lh-cta"><a class="button line big" href="line/">สมัครดวงรายวัน ฟรี ${PLAN.trialDays} วัน</a><span class="lh-price">จากนั้นเดือนละ ${PLAN.price} บาท · ยกเลิกได้</span></p>
 </div>
@@ -504,7 +504,7 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
 
   const urls = [siteUrl];
   const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
-  write('index.html', layout({title: 'ดูดวงวันเดือนปีเกิด ฟรี ความรัก การงาน การเงิน | ซินแสจู', desc: `ดูดวงตามวันเดือนปีเกิดฟรี กรอกชื่อ วันเกิด เวลาเกิด รู้ตัวตน ความรัก การงาน การเงิน สุขภาพ และดวงปี ${BE(TOPIC_YEAR)} ทันที ไม่ต้องสมัคร`,
+  write('index.html', layout({title: 'ดูดวงรายวัน รู้ล่วงหน้า ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน | ซินแสจู', desc: `ดูดวงรายวันเฉพาะดวงของคุณ ส่งตรงทางไลน์ทุกเช้า รู้ล่วงหน้าว่าวันนี้ควรทำอะไร ควรเลี่ยงอะไร ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน ทดลองฟรี ${PLAN.trialDays} วัน พร้อมดูดวงวันเดือนปีเกิดฟรี`,
     body: homeBody(h, data, counts, totals), canonical: siteUrl, here: 'home'}));
 
   for (const [dir, t] of Object.entries(TOPIC_PAGES)) {

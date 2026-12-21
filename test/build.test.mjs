@@ -121,7 +121,10 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
     assert.match(t, /<script type="module" src="\.\.\/topic\.js"><\/script>/, dir);
     assert.doesNotMatch(t, /[\u3400-\u9fff]/, dir + ' ไม่มีอักษรจีน');
   }
-  assert.match(home, /<h1>ดูดวงวันเดือนปีเกิด ฟรี<\/h1>/);
+  assert.match(home, /<section class="line-hero"[\s\S]*?<h1>ดูดวงรายวัน รู้ล่วงหน้า/, 'หัวข้อหลักหน้าแรก = ดูดวงรายวัน');
+  assert.equal((home.match(/<h1>/g) || []).length, 1, 'หน้าแรกมีหัวข้อหลักเดียว');
+  assert.match(home, /<title>ดูดวงรายวัน รู้ล่วงหน้า/);
+  assert.match(home, /<h2>ดูดวงวันเดือนปีเกิด ฟรี<\/h2>/);
   assert.match(home, /data-topic="all"/);
   assert.doesNotMatch(page, /ข้อมูลที่ระบบคำนวณ/, 'ไม่โชว์ข้อมูลที่ระบบคำนวณใต้คำอ่าน');
   const contact = fs.readFileSync(path.join(out, 'contact/index.html'), 'utf8');
