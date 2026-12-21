@@ -6,6 +6,7 @@
 // ผลลัพธ์:
 //   index.html                  หน้าแรก: กรอกวันเกิด → คำนวณดวงในเบราว์เซอร์ + ประกอบคำอ่านเฉพาะบุคคล + สารบัญ
 //   match/ · phone/             เครื่องมือดูดวงคู่ · วิเคราะห์เบอร์โทร (คำนวณในเบราว์เซอร์ + คำอ่านชุด compat-* / phone)
+//   line/                       บริการดวงรายวันทางไลน์ (สมาชิกรายเดือน · ลิงก์เพิ่มเพื่อนที่ LINE_URL)
 //   <dir>/                      สารบัญของแต่ละชุด (13 ชุด · โฟลเดอร์ตาม SET_DIRS ใน site/slug.js)
 //   <dir>/<slug>/               หน้าคำอ่าน (หน้าละชิ้น · เฉพาะชิ้นที่มีคำอ่านแล้ว)
 //   engine/hora.js              ตัวคำนวณดวง (จาก vendor/hora)
@@ -18,7 +19,21 @@ import {ROOT, SETS, SET_ORDER, loadHora, readContent, browserBundle, slugOf, pag
 import {escapeHtml as esc, renderMd, plainSummary} from '../site/md.js';
 import {zhHtml, stemIcon, stemTh, BRANCH_ICON} from '../site/zh.js';
 
-export const SITE_NAME = 'ซินแสหมู — ดูดวงจีนปาจื้อ';
+export const SITE_NAME = 'ซินแสจู — ดูดวงจีนปาจื้อ';
+// บริการดวงรายวันทางไลน์: ลิงก์เพิ่มเพื่อนของบัญชีไลน์ทางการ (เช่น https://lin.ee/xxxx) · ว่าง = ปุ่มขึ้น "เปิดรับสมาชิกเร็ว ๆ นี้"
+export const LINE_URL = process.env.LINE_URL || '';
+export const PLAN = {trialDays: 45, price: 49};
+const lineButton = (text = 'เพิ่มเพื่อนไลน์ · ทดลองฟรี ' + PLAN.trialDays + ' วัน') => LINE_URL
+  ? `<a class="button line" href="${esc(LINE_URL)}" target="_blank" rel="noopener">${esc(text)}</a>`
+  : '<span class="button off" aria-disabled="true">เปิดรับสมาชิกเร็ว ๆ นี้</span>';
+// กล่องชวนสมัคร (ใช้ซ้ำในหน้าแรก หน้าคำอ่าน)
+const promo = up => `<section class="card promo">
+<div><p class="kicker">ดวงรายวันจากซินแสจู</p>
+<h2>รู้ก่อนทุกเช้า วันนี้ควรทำอะไร ควรเลี่ยงอะไร</h2>
+<p>ดวงประจำวันที่คำนวณจากดวงสี่เสาของคุณเอง ส่งตรงทางไลน์ทุกเช้า ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
+<div class="promo-price"><p><b>ทดลองฟรี ${PLAN.trialDays} วัน</b><br><small>จากนั้นเดือนละ ${PLAN.price} บาท</small></p>
+<a class="button" href="${up}line/">ดูรายละเอียด</a></div>
+</section>`;
 const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 function layout({title, desc, body, depth = 0, canonical, root}) {
@@ -41,12 +56,12 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="${up}">🐷 ซินแสหมู ☯️ <span>ปาจื้อ</span></a>
-<nav><a href="${up}#chart">ตั้งดวง</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์</a><a href="${up}#library">คลัง</a></nav></header>
+<header class="top"><a class="brand" href="${up}">🐷 ซินแสจู ☯️ <span>ปาจื้อ</span></a>
+<nav><a href="${up}#chart">ตั้งดวง</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์</a><a class="nav-line" href="${up}line/">รายวัน</a></nav></header>
 <main>
 ${body}
 </main>
-<footer><p>${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
+<footer><p><a href="${up}line/">ดวงรายวันทางไลน์</a> · <a href="${up}#library">คลังคำอ่าน</a></p><p>${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
 </body>
 </html>
 `;
@@ -92,6 +107,7 @@ function homeBody(h, data, counts, totals) {
 </form>
 <div id="out" aria-live="polite"></div>
 </section>
+${promo('')}
 <section id="library">
 <h2>เครื่องมืออื่น</h2>
 <ul class="sets"><li><a href="match/">ดูดวงคู่</a> — เทียบดวงสองคน คะแนนเข้ากัน + คำอ่าน 日主 × 日主</li><li><a href="phone/">วิเคราะห์เบอร์โทร</a> — คู่เลขดวงดาว + ธาตุของเบอร์เทียบดวงจีน</li></ul>
@@ -168,7 +184,58 @@ ${renderMd(e.text)}
 <nav class="pager">${nav.prev ? `<a href="${sib(nav.prev)}">‹ ${esc(nav.prev)}</a>` : '<span></span>'}${nav.next ? `<a href="${sib(nav.next)}">${esc(nav.next)} ›</a>` : '<span></span>'}</nav>
 ${related.length ? '<section><h2>ชุดที่เกี่ยวข้อง</h2><div class="chips">' + related.map(r =>
     `<a class="chip" href="${up}${pageUrl(r.set, r.key)}"><span class="zh">${esc(r.key)}</span><small>${esc(r.label)}</small></a>`).join('') + '</div></section>' : ''}
-<p class="cta"><a class="button" href="${up}#chart">ตั้งดวงของคุณ</a></p>`;
+<p class="cta"><a class="button" href="${up}#chart">ตั้งดวงของคุณ</a></p>
+${promo(up)}`;
+}
+
+// ---------- บริการดวงรายวันทางไลน์ ----------
+const LINE_PAGE = {
+  title: 'ดวงรายวันทางไลน์ ทุกเช้า ทดลองฟรี ' + PLAN.trialDays + ' วัน',
+  desc: 'ดวงจีนประจำวันที่คำนวณจากดวงสี่เสาของคุณเอง ส่งทางไลน์ทุกเช้า: ภาพรวมของวัน เรื่องที่ควรทำ ควรเลี่ยง สีมงคล ช่วงเวลาดี ทดลองฟรี ' + PLAN.trialDays + ' วัน จากนั้นเดือนละ ' + PLAN.price + ' บาท'
+};
+function lineBody() {
+  const feats = [
+    ['☀️', 'ภาพรวมของวัน', 'ธาตุของวันนั้นเสริมหรือข่มธาตุตัวเองของคุณ วันนี้เหมาะจะรุกหรือควรตั้งรับ'],
+    ['✅', 'ควรทำ · ควรเลี่ยง', 'เรื่องงาน เงิน ความรัก และการเจรจา ที่ดวงวันนั้นส่งเสริมหรือไม่เหมาะ'],
+    ['🎨', 'สีมงคล · ทิศมงคล', 'สีเสื้อและทิศที่เข้ากับธาตุเสริมในดวงของคุณสำหรับวันนั้น'],
+    ['⏰', 'ช่วงเวลาดี', 'ยามที่ส่งเสริมดวงคุณ เหมาะนัดหมายหรือเริ่มเรื่องสำคัญ'],
+    ['⚠️', 'เตือนวันชง', 'บอกล่วงหน้าเมื่อวันนั้นชงกับปีเกิดหรือเสาวันเกิดของคุณ']
+  ];
+  const steps = ['ตั้งดวงฟรีบนเว็บนี้ ดูพื้นดวงของตัวเองก่อน', 'เพิ่มเพื่อนไลน์ซินแสจู', 'ส่งวันเวลาเกิดให้ซินแสจู ตั้งดวงของคุณครั้งเดียว', 'รับดวงรายวันทุกเช้า อ่านจบในหนึ่งนาที'];
+  const faq = [
+    ['ทดลองฟรีนานแค่ไหน', 'สมัครครั้งแรกใช้ฟรี ' + PLAN.trialDays + ' วัน หลังจากนั้นถ้าอยากรับดวงต่อ เสียค่าสมาชิกเดือนละ ' + PLAN.price + ' บาท'],
+    ['ดวงรายวันต่างจากดวงทั่วไปอย่างไร', 'ไม่ใช่ดวงตามปีนักษัตรแบบเหมารวม แต่เทียบพลังของแต่ละวันกับดวงสี่เสาเฉพาะของคุณ คนเกิดปีเดียวกันจึงได้คำแนะนำไม่เหมือนกัน'],
+    ['ไม่ทราบเวลาเกิดได้ไหม', 'ได้ ใช้แค่วันเดือนปีเกิดก็ตั้งดวงได้ ถ้าทราบเวลาเกิดจะละเอียดขึ้น'],
+    ['ข้อมูลวันเกิดของฉันใช้ทำอะไร', 'ใช้ตั้งดวงเพื่อส่งดวงรายวันให้คุณเท่านั้น']
+  ];
+  return `
+<nav class="crumbs"><a href="../">หน้าแรก</a></nav>
+<section class="hero"><p class="kicker">บริการสมาชิก</p><h1>${esc(LINE_PAGE.title)}</h1>
+<p>วางแผนชีวิตในแต่ละวันด้วยดวงจีนของคุณเอง ซินแสจูเทียบพลังของวันนั้นกับดวงสี่เสาเฉพาะตัวของคุณ แล้วส่งสรุปสั้น ๆ ทางไลน์ทุกเช้า</p></section>
+<section class="card plan">
+<div class="plan-main">
+<p class="kicker">ค่าสมาชิก</p>
+<p class="price"><b>${PLAN.price}</b> บาท <small>/ เดือน</small></p>
+<p class="muted">ตกวันละไม่ถึง ${Math.ceil(PLAN.price / 30)} บาท</p>
+<p class="trial">🎁 สมัครครั้งแรก ทดลองฟรี ${PLAN.trialDays} วัน</p>
+${lineButton()}
+</div>
+<div class="chat" aria-label="ตัวอย่างข้อความดวงรายวัน">
+<p class="bubble"><b>☀️ ดวงวันนี้ของคุณ</b><br>วันนี้ธาตุน้ำแรง เสริมธาตุไม้ของคุณ เหมาะเริ่มงานใหม่และเจรจา<br>✅ ควรทำ: นัดคุยงาน ขอความช่วยเหลือจากผู้ใหญ่<br>⚠️ ควรเลี่ยง: ตัดสินใจเรื่องเงินก้อนใหญ่ช่วงบ่าย<br>🎨 สีมงคล: ฟ้า ดำ · ⏰ ช่วงดี: เช้า</p>
+<p class="muted"><small>ตัวอย่างข้อความ · เนื้อหาจริงคำนวณจากดวงของแต่ละคน</small></p>
+</div>
+</section>
+<section class="card"><h2>ทุกเช้าจะได้รับ</h2>
+<ul class="feats">${feats.map(([i, t, d]) => `<li><span class="ico">${i}</span><div><b>${esc(t)}</b><br><small class="muted">${esc(d)}</small></div></li>`).join('')}</ul>
+</section>
+<section class="card"><h2>เริ่มใช้งานง่าย ๆ</h2>
+<ol class="steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+<p class="cta">${lineButton()}</p>
+</section>
+<section class="card"><h2>คำถามที่พบบ่อย</h2>
+${faq.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</section>
+<p class="cta"><a class="button" href="../#chart">ตั้งดวงฟรีก่อน</a></p>`;
 }
 
 // สารบัญของชุด: ทุกรายการ (ที่ยังไม่มีคำอ่านแสดงจาง ๆ)
@@ -215,6 +282,9 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
     urls.push(url);
     write(dir + '/index.html', layout({title: t.title + ' | ' + SITE_NAME, desc: t.desc, depth: 1, canonical: url, body: toolBody(t)}));
   }
+
+  urls.push(siteUrl + 'line/');
+  write('line/index.html', layout({title: LINE_PAGE.title + ' | ' + SITE_NAME, desc: LINE_PAGE.desc, depth: 1, canonical: siteUrl + 'line/', body: lineBody()}));
 
   for (const s of SET_ORDER) {
     const all = LIB[s].items(), items = all.filter(k => data[s][k]);

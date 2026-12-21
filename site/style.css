@@ -175,3 +175,40 @@ details.reading > summary::marker { color: var(--gold); }
 .grid td a { color: var(--gold); }
 .reading h1 { color: var(--gold-hi); }
 .reading h3 { color: var(--gold-hi); }
+
+/* บริการดวงรายวันทางไลน์ */
+.kicker { margin: 0 0 4px; font-size: .82rem; font-weight: 700; letter-spacing: .08em; color: var(--gold); }
+.hero .kicker { margin-top: 28px; }
+.hero .kicker + h1 { margin-top: 4px; }
+.promo { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: linear-gradient(135deg, #fff6e0, #f6e6c2); border-color: rgba(176, 132, 52, .45); }
+.promo > div:first-child { flex: 1 1 320px; }
+.promo h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.promo p { margin: 0; }
+.promo-price { text-align: center; flex: 0 0 auto; }
+.promo-price p { margin: 0 0 8px; color: var(--gold-hi); }
+.daily { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
+.nav-line { color: var(--gold-hi) !important; font-weight: 700; opacity: 1 !important; }
+.button.off { background: var(--soft); color: var(--muted); box-shadow: none; cursor: default; border: 1px dashed var(--line); }
+.button.line { background: linear-gradient(135deg, #3fd16b, #06c755 60%, #05a648); color: #fff; box-shadow: 0 4px 14px rgba(6, 199, 85, .3); }
+.plan { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+.plan-main { text-align: center; }
+.price { margin: 0; font-size: 1.2rem; color: var(--gold-hi); }
+.price b { font-family: var(--serif); font-size: 3.4rem; line-height: 1.1; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.trial { font-weight: 700; margin: 10px 0 14px; }
+.chat { background: #8cabd9; background: linear-gradient(180deg, #9db8e0, #7f9fcf); border-radius: 16px; padding: 16px; }
+.chat .bubble { background: #fff; color: #222; border-radius: 4px 16px 16px 16px; padding: 10px 14px; margin: 0 0 6px; font-size: .92rem; line-height: 1.7; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.chat .muted { color: #f4f6fb; margin: 0; }
+.feats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.feats li { display: flex; gap: 10px; align-items: flex-start; }
+.feats .ico { font-size: 1.6rem; }
+.steps { padding-left: 1.4em; margin: 0; }
+.steps li { margin: 6px 0; }
+details.faq { border-bottom: 1px solid var(--line); padding: 8px 0; }
+details.faq summary { cursor: pointer; font-weight: 700; color: var(--gold-hi); }
+details.faq p { margin: 6px 0 0; }
+@media (max-width: 560px) {
+  .plan { grid-template-columns: 1fr; }
+  .top nav a { margin-left: 8px; }
+  .brand span { display: none; }
+}
