@@ -145,18 +145,25 @@ function today() {
 }
 today();
 
-// ---------- สไลด์แนะนำบริการ: ปัดได้ · เลื่อนเองทุก 6 วินาที · จุดบอกหน้า ----------
-(function slider() {
-  const track = document.getElementById('slides'), dots = document.querySelectorAll('#dots i');
-  if (!track || !dots.length) return;
+// ---------- สไลด์ (ภาพปก + แนะนำบริการ): ปัดได้ · เลื่อนเองทุก 6 วินาที (พอให้อ่านข้อความบนภาพทัน) · จุดบอกหน้า ----------
+// หยุดเลื่อนเองเมื่อเมาส์ชี้ · โฟกัสแป้นพิมพ์ · นิ้วแตะ (แตะแล้วรอ 10 วินาทีค่อยเลื่อนต่อ) · ผู้ใช้ตั้งลดการเคลื่อนไหวจะไม่เลื่อนเอง
+document.querySelectorAll('.slider').forEach(box => {
+  const track = box.querySelector('.slides'), dots = box.querySelectorAll('.dots i');
+  if (!track || dots.length < 2) return;
   const at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = i => track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'});
   const mark = () => dots.forEach((x, i) => x.classList.toggle('on', i === at()));
   track.addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true});
-  dots.forEach((x, i) => x.addEventListener('click', () => track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'})));
-  let pause = false;
-  track.addEventListener('pointerdown', () => { pause = true; });
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
-    if (pause || document.hidden) return;
-    track.scrollTo({left: ((at() + 1) % dots.length) * track.clientWidth, behavior: 'smooth'});
+  dots.forEach((x, i) => x.addEventListener('click', () => go(i)));
+  let hold = false, until = 0;
+  box.addEventListener('mouseenter', () => { hold = true; });
+  box.addEventListener('mouseleave', () => { hold = false; });
+  box.addEventListener('focusin', () => { hold = true; });
+  box.addEventListener('focusout', () => { hold = false; });
+  track.addEventListener('touchstart', () => { until = Date.now() + 10000; }, {passive: true});
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    if (hold || Date.now() < until || document.hidden) return;
+    go((at() + 1) % dots.length);
   }, 6000);
-})();
+});

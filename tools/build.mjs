@@ -171,7 +171,17 @@ function homeBody(h, data, counts, totals) {
     ['ใครเป็นผู้เขียนคำอ่าน', 'คำอ่านเรียบเรียงด้วยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณได้ เป็นแนวโน้มเพื่อประกอบการตัดสินใจ ไม่ใช่คำทำนายที่แน่นอน'],
     ['ดวงรายวันทางไลน์ต่างจากดวงทั่วไปอย่างไร', `คำนวณจากดวงสี่เสาของคุณเทียบกับธาตุของแต่ละวัน จึงเป็นของคุณคนเดียว ทดลองฟรี ${PLAN.trialDays} วัน จากนั้นเดือนละ ${PLAN.price} บาท ยกเลิกได้ทุกเมื่อ`]
   ];
+  // ภาพปก 3 ภาพ (site/cover/*.webp) · ไลน์มาก่อนเสมอ
+  const covers = [
+    ['line', 'line/', 'ดูดวงรายวันฟรี 45 วัน ผ่านไลน์ ครบ 45 วัน เพียงเดือนละ 49 บาท สมัครเลย'],
+    ['chart', '#chart', 'รู้ชะตาล่วงหน้า วางแผนชีวิตได้ง่าย ศาสตร์จีนแม่นยำ เช็กดวงเลย'],
+    ['phone', 'phone/', 'เบอร์มงคล เสริมดวงการงาน การเงิน และความรัก']
+  ];
   return `
+<section class="slider cover" aria-label="ภาพปก" aria-roledescription="สไลด์">
+<div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img src="cover/${k}.webp" srcset="cover/${k}-s.webp 800w, cover/${k}.webp 1600w" sizes="(min-width: 1100px) 1080px, 100vw" width="1600" height="893" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
+<div class="dots">${covers.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+</section>
 ${lineHero()}
 <section class="trust-band" aria-label="ทำไมต้องซินแสจู"><p class="kicker">มาตรฐานของเรา</p><h2>ดวงของคุณ<br>คำนวณจริง ไม่เหมารวม</h2><div class="trust">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</div></section>
 <section id="chart" class="card chart-card">
@@ -190,8 +200,8 @@ ${lineHero()}
 <div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i class="coin" aria-hidden="true"><img src="icons/${i}.webp" alt="" width="80" height="80"></i>${t}</a>`).join('')}</div>
 </section>
 <section class="slider" aria-label="แนะนำบริการ">
-<div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
-<div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+<div class="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
+<div class="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
 <p class="kicker">ปฏิทิน · อัปเดตทุกวัน</p>
@@ -456,8 +466,10 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
   const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
   for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
-  fs.mkdirSync(path.join(out, 'icons'), {recursive: true});
-  for (const f of fs.readdirSync(path.join(ROOT, 'site', 'icons'))) fs.copyFileSync(path.join(ROOT, 'site', 'icons', f), path.join(out, 'icons', f));
+  for (const d of ['icons', 'cover']) {
+    fs.mkdirSync(path.join(out, d), {recursive: true});
+    for (const f of fs.readdirSync(path.join(ROOT, 'site', d))) fs.copyFileSync(path.join(ROOT, 'site', d, f), path.join(out, d, f));
+  }
   for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
