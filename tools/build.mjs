@@ -182,6 +182,9 @@ function homeBody(h, data, counts, totals) {
 <div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img src="cover/${k}.webp" srcset="cover/${k}-s.webp 800w, cover/${k}.webp 1600w" sizes="(min-width: 1100px) 1080px, 100vw" width="1600" height="893" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
 <div class="dots">${covers.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
+<section class="card icons" aria-label="บริการทั้งหมด">
+<div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i class="coin" aria-hidden="true"><img src="icons/${i}.webp" alt="" width="80" height="80"></i>${t}</a>`).join('')}</div>
+</section>
 ${lineHero()}
 <section class="trust-band" aria-label="ทำไมต้องซินแสจู"><p class="kicker">มาตรฐานของเรา</p><h2>ดวงของคุณ<br>คำนวณจริง ไม่เหมารวม</h2><div class="trust">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</div></section>
 <section id="chart" class="card chart-card">
@@ -192,9 +195,6 @@ ${birthForm({topic: 'all', button: 'ดูดวงฟรี'})}
 <div id="out" aria-live="polite"></div>
 </section>
 <section class="card"><p class="kicker">ดูดวงตามเรื่อง</p><h2>อยากรู้เรื่องไหน เลือกได้เลย</h2>${topicChips('')}</section>
-<section class="card icons" aria-label="บริการทั้งหมด">
-<div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i class="coin" aria-hidden="true"><img src="icons/${i}.webp" alt="" width="80" height="80"></i>${t}</a>`).join('')}</div>
-</section>
 <section class="slider" aria-label="แนะนำบริการ">
 <div class="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
 <div class="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
