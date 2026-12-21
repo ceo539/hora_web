@@ -16,6 +16,7 @@
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadHora, readContent, writeContent, bkkStamp, SET_ORDER} from './lib.mjs';
+import {thaiOnly, foreignBits} from './thai.mjs';
 
 export const MAX_TOKENS = 3000;     // ต่อการเรียก 1 ครั้ง ยาวกว่านี้ให้เขียนต่อ (เหมือน hora)
 export const MAX_CONTINUE = 3;
@@ -94,11 +95,14 @@ export async function generate(opts = {}, log = console.log) {
       const t0 = Date.now();
       const r = await readOne(hora, conf, set.prompt(key, facts));
       const seconds = Math.round((Date.now() - t0) / 1000);
-      data[key] = {title: set.title(key), status: r.status, text: r.text, facts, model: r.model, tokens: r.tokens,
+      const text = thaiOnly(r.text);   // เว็บเป็นภาษาไทยล้วน: ตัด/แปลคำอังกฤษที่ AI ใส่มา
+      const left = foreignBits(text);
+      data[key] = {title: set.title(key), status: r.status, text, facts, model: r.model, tokens: r.tokens,
         continued: r.continued, seconds, updated: bkkStamp(), reviewed: false};
       writeContent(setKey, data, items, opts.dir);   // บันทึกทุกชิ้น → หยุดกลางทางก็ไม่เสียงาน
       done++;
-      log('✅ [' + done + '/' + todo + '] ' + setKey + ' ' + key + ' · ' + r.text.length + ' ตัวอักษร · ' + seconds + ' วิ' + (r.status === 'cut' ? ' · ⚠️ ถูกตัด' : ''));
+      log('✅ [' + done + '/' + todo + '] ' + setKey + ' ' + key + ' · ' + r.text.length + ' ตัวอักษร · ' + seconds + ' วิ' + (r.status === 'cut' ? ' · ⚠️ ถูกตัด' : '') +
+        (left.length ? ' · ⚠️ ยังมีคำต่างภาษา ' + left.length + ' จุด: ' + left.slice(0, 3).join(' / ') + ' (แก้มือ หรือเพิ่มคำใน tools/thai.mjs แล้วรัน node tools/thai.mjs)' : ''));
     }
   }
   return done;

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readContent, writeContent, loadHora, SET_ORDER} from './lib.mjs';
+import {thaiOnly} from './thai.mjs';
 
 // CSV ตาม RFC 4180 (ช่องที่มี , " หรือขึ้นบรรทัดใหม่อยู่ในเครื่องหมายคำพูด "" = " )
 export function parseCsv(text) {
@@ -50,7 +51,7 @@ export function importCsv(text, opts = {}) {
     const data = cache[setKey] || (cache[setKey] = readContent(setKey, opts.dir));
     if (data[key] && !opts.force) { stats.skipped++; continue; }
     const num = n => (get(n) === '' ? 0 : Number(get(n)) || 0);
-    data[key] = {title: get('title') || SETS[setKey].title(key), status, text, facts: get('facts') || SETS[setKey].facts(key),
+    data[key] = {title: get('title') || SETS[setKey].title(key), status, text: thaiOnly(text), facts: get('facts') || SETS[setKey].facts(key),
       model: get('model'), tokens: num('tokens'), continued: num('continued'), seconds: num('seconds'),
       updated: get('updated'), reviewed: /^(true|yes|y|1|✓|✔|ok|ตรวจแล้ว)$/i.test(get('reviewed').trim())};
     stats.added++;
