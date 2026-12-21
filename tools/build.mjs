@@ -51,9 +51,9 @@ const promo = up => `<section class="card promo">
 const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 let SITE_URL = '';   // ตั้งใน build() · ใช้ทำที่อยู่เต็มของรูปตอนแชร์ลิงก์
-const LOGO = up => `<img class="logo" src="${up}logo.webp" alt="" width="44" height="44">`;
+const LOGO = up => `<img class="logo" src="${up}logo.webp" alt="" width="56" height="56">`;
 // ชื่อแบรนด์ (ตัวอักษรทองจากโลโก้)
-const NAME = up => `<img class="name" src="${up}logo-name.webp" alt="ซินแสจู" width="103" height="44">`;
+const NAME = up => `<img class="name" src="${up}logo-name.webp" alt="ซินแสจู" width="117" height="50">`;
 function layout({title, desc, body, depth = 0, canonical, root, here = ''}) {
   const up = root || '../'.repeat(depth);   // 404.html ถูกเสิร์ฟจากทุก path → ใช้ URL เต็ม
   return `<!doctype html>
@@ -88,7 +88,7 @@ ${here === 'line' ? '' : `<a class="top-line" href="${up}line/">☀️ ดวง
 ${body}
 </main>
 <footer><div class="foot">
-<div><p class="foot-brand">${LOGO(up)}<img class="word" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="127" height="70"></p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
+<div><p class="foot-brand">${LOGO(up)}<img class="word" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="145" height="80"></p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
 <div><p class="foot-h">ดูดวง</p><a href="${up}">ดูดวงฟรี</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์มงคล</a><a href="${up}library/">คลังคำอ่าน</a></div>
 <div><p class="foot-h">ซินแสจู</p><a href="${up}line/">ดวงรายวันทางไลน์</a><a href="${up}about/">เกี่ยวกับเรา</a><a href="${up}contact/">ติดต่อเรา</a></div>
 </div>

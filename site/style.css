@@ -676,3 +676,11 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
   .top .menu a { white-space: nowrap; }
   .top .menu a.nav-line { background: var(--metal); color: var(--ink); border: 0; font-weight: 500; box-shadow: 0 4px 12px rgba(120, 90, 40, .25); }
 }
+/* โลโก้ใหญ่ขึ้นให้อ่านชัด */
+.top { padding-top: 10px; padding-bottom: 10px; }
+.brand .logo { width: 58px; height: 58px; }
+.brand .name { height: 50px; }
+.foot-brand .logo { width: 84px; height: 84px; }
+.foot-brand .word { height: 84px; }
+@media (max-width: 440px) { .brand .logo { width: 48px; height: 48px; } .brand .name { height: 40px; } }
+@media (max-width: 360px) { .brand .logo { width: 42px; height: 42px; } .brand .name { height: 34px; } }
