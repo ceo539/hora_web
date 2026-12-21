@@ -172,7 +172,7 @@ ${lineHero()}
 <div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
-<div class="h2row"><h2>📅 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
+<div class="h2row"><h2>🏮 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
 <div id="today-body"><p class="muted">กำลังคำนวณ…</p></div>
 </section>
 <section class="card">
@@ -190,12 +190,12 @@ function lineHero() {
   return `<section class="line-hero" aria-label="ดวงรายวันทางไลน์">
 <div class="lh-main">
 <p class="lh-badge">🎁 ทดลองฟรี ${PLAN.trialDays} วัน</p>
-<h2>ดวงรายวัน<br>ส่งตรงทางไลน์ทุกเช้า</h2>
+<h2>ดวงรายวัน<br><em>ส่งตรงทางไลน์ทุกเช้า</em></h2>
 <p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร คำนวณจากดวงสี่เสาของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
 <ul class="lh-perks">${perks.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
 <p class="lh-cta"><a class="button line big" href="line/">สมัครดวงรายวัน ฟรี ${PLAN.trialDays} วัน</a><span class="lh-price">จากนั้นเดือนละ ${PLAN.price} บาท · ยกเลิกได้</span></p>
 </div>
-<div class="chat lh-chat" aria-hidden="true">
+<div class="chat lh-chat" aria-hidden="true"><p class="lh-from">${LOGO('')}<b>ซินแสจู</b><small>ส่งทุกเช้า</small></p>
 <p class="bubble"><b>☀️ ดวงวันนี้ของคุณ</b><br>ธาตุของวันเสริมดวงคุณ เหมาะเริ่มงานใหม่และเจรจา<br>✅ ควรทำ: นัดคุยงาน<br>⚠️ ควรเลี่ยง: ใช้เงินก้อนใหญ่ช่วงบ่าย<br>🎨 สีมงคล: ฟ้า ดำ</p>
 <p class="muted"><small>ตัวอย่างข้อความ</small></p>
 </div>
