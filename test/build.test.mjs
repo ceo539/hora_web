@@ -50,7 +50,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.equal(r.counts['flow-year'], 1);
   assert.equal(r.counts.inter, 0);
   assert.equal(r.totals['flow-year'], 600);
-  assert.equal(r.pages, 7, 'หน้าแรก + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
+  assert.equal(r.pages, 9, 'หน้าแรก + เครื่องมือ 2 หน้า + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
 
   const page = fs.readFileSync(path.join(out, 'day-master/jia-yin/index.html'), 'utf8');
   assert.match(page, /<h1>日主 甲 เกิดเดือน 寅<\/h1>/);
@@ -87,8 +87,22 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.ok(fs.existsSync(path.join(out, 'interactions/index.html')), 'สารบัญชุดว่างก็สร้าง');
 
   const sm = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
-  assert.equal((sm.match(/<loc>/g) || []).length, 7);
+  assert.equal((sm.match(/<loc>/g) || []).length, 9);
+  assert.match(sm, /<loc>https:\/\/example\.test\/hora\/match\/<\/loc>/);
   assert.doesNotMatch(sm, /interactions/, 'สารบัญที่ยังว่างไม่อยู่ใน sitemap');
   assert.match(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /href="https:\/\/example\.test\/hora\/style\.css"/);
-  for (const f of ['app.js', 'md.js', 'slug.js', 'style.css', 'engine/hora.js', 'robots.txt', '.nojekyll']) assert.ok(fs.existsSync(path.join(out, f)), f);
+  for (const f of ['app.js', 'ui.js', 'match.js', 'phone.js', 'md.js', 'slug.js', 'style.css', 'engine/hora.js', 'robots.txt', '.nojekyll']) assert.ok(fs.existsSync(path.join(out, f)), f);
+
+  // เครื่องมือ: โหลดตัวคำนวณ + สคริปต์ของหน้าจากรากเว็บ · ช่องฟอร์มตรงกับที่สคริปต์อ่าน
+  const match = fs.readFileSync(path.join(out, 'match/index.html'), 'utf8');
+  assert.match(match, /<script src="\.\.\/engine\/hora\.js"><\/script>/);
+  assert.match(match, /<script type="module" src="\.\.\/match\.js"><\/script>/);
+  for (const n of ['a_date', 'a_time', 'a_notime', 'a_gender', 'b_date', 'b_time', 'b_notime', 'b_gender']) assert.match(match, new RegExp('name="' + n + '"'), n);
+  assert.match(match, /rel="canonical" href="https:\/\/example\.test\/hora\/match\/"/);
+  const phone = fs.readFileSync(path.join(out, 'phone/index.html'), 'utf8');
+  assert.match(phone, /name="number"/);
+  assert.match(phone, /name="chart"/);
+  assert.match(phone, /href="\.\.\/phone-pair\/"/, 'ลิงก์สารบัญคู่เลขเบอร์');
+  assert.match(home, /href="match\/"/);
+  assert.match(home, /href="phone\/"/);
 });

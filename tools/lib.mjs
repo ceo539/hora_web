@@ -7,9 +7,9 @@ import {slugOf, pageUrl, dataUrl, SET_DIRS} from '../site/slug.js';
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // แกนคำนวณจาก hora — library.js = รายการ/ข้อเท็จจริง/prompt ของคลังคำอ่าน (หน้าเว็บใช้แค่ libChartKeys_ หาชิ้นที่ตรงกับดวง)
-// phone.js ใช้เฉพาะตอนสร้างคำอ่านชุดคู่เลขเบอร์ (ไม่ส่งขึ้นหน้าเว็บ)
+// phone.js = วิเคราะห์เบอร์โทร (หน้า /phone/ เรียกผ่าน HoraLib().phone) + ข้อเท็จจริงของชุดคู่เลขเบอร์
 export const VENDOR_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js', 'library.js', 'phone.js'];
-export const ENGINE_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js', 'library.js'];
+export const ENGINE_FILES = VENDOR_FILES;
 
 const vendorPath = f => path.join(ROOT, 'vendor', 'hora', f);
 export const horaCommit = () => fs.readFileSync(vendorPath('HORA_COMMIT'), 'utf8').trim();
@@ -27,7 +27,9 @@ export function browserBundle() {
   return '/* ตัวคำนวณดวง — สร้างจาก ceo539/hora ' + horaCommit() + ' · ห้ามแก้ไฟล์นี้ด้วยมือ (แก้ที่ hora แล้ว sync) */\n' +
     'function HoraLib(){\n  if (HoraLib.api_) return HoraLib.api_;\n  HoraLib.api_ = (function(){\n' +
     parts.join('\n\n') + '\n\n    // libraryKeys(chart, ปี ค.ศ.) → ชิ้นคำอ่านที่ตรงกับดวง [{set, key, why}]\n' +
-    '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_}));\n  })();\n  return HoraLib.api_;\n}\n';
+    '    // phone(เบอร์, person?) → analyzePhone ของ hora (มี person = เทียบธาตุของเบอร์กับดวง)\n' +
+    '    const phone = function(number, person){ return analyzePhone(number, person ? apiNormalizePerson_(person).input : null); };\n' +
+    '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_, phone: phone}));\n  })();\n  return HoraLib.api_;\n}\n';
 }
 
 // ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) ----------

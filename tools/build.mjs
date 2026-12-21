@@ -5,6 +5,7 @@
 //
 // ผลลัพธ์:
 //   index.html                  หน้าแรก: กรอกวันเกิด → คำนวณดวงในเบราว์เซอร์ + ประกอบคำอ่านเฉพาะบุคคล + สารบัญ
+//   match/ · phone/             เครื่องมือดูดวงคู่ · วิเคราะห์เบอร์โทร (คำนวณในเบราว์เซอร์ + คำอ่านชุด compat-* / phone)
 //   <dir>/                      สารบัญของแต่ละชุด (13 ชุด · โฟลเดอร์ตาม SET_DIRS ใน site/slug.js)
 //   <dir>/<slug>/               หน้าคำอ่าน (หน้าละชิ้น · เฉพาะชิ้นที่มีคำอ่านแล้ว)
 //   engine/hora.js              ตัวคำนวณดวง (จาก vendor/hora)
@@ -39,7 +40,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 </head>
 <body>
 <header class="top"><a class="brand" href="${up}">🐷 ซินแสหมู <span>八字</span></a>
-<nav><a href="${up}#chart">ตั้งดวง</a><a href="${up}#library">คลังคำอ่าน</a></nav></header>
+<nav><a href="${up}#chart">ตั้งดวง</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์</a><a href="${up}#library">คลัง</a></nav></header>
 <main>
 ${body}
 </main>
@@ -90,6 +91,8 @@ function homeBody(h, data, counts, totals) {
 <div id="out" aria-live="polite"></div>
 </section>
 <section id="library">
+<h2>เครื่องมืออื่น</h2>
+<ul class="sets"><li><a href="match/">ดูดวงคู่</a> — เทียบดวงสองคน คะแนนเข้ากัน + คำอ่าน 日主 × 日主</li><li><a href="phone/">วิเคราะห์เบอร์โทร</a> — คู่เลขดวงดาว + ธาตุของเบอร์เทียบดวงจีน</li></ul>
 <h2>คลังคำอ่าน</h2>
 <h3>${esc(SETS['dm-season'].label)} — ${esc(SETS['dm-season'].labelTh)} <small class="muted">${counts['dm-season']}/${totals['dm-season']}</small></h3>
 <p class="muted">แถว = ธาตุตัวเอง (日主 ก้านของวันเกิด) · คอลัมน์ = เดือนเกิด (月令)</p>
@@ -102,6 +105,46 @@ ${pillarGrid(h, data['day-pillar'], '')}
 </section>
 <script src="engine/hora.js"></script>
 <script type="module" src="app.js"></script>`;
+}
+
+// ---------- เครื่องมือ (คำนวณในเบราว์เซอร์) ----------
+const personFields = (p, who) => `<fieldset><legend>${who}</legend>
+<label>วันเกิด <input type="date" name="${p}date" required min="1900-01-01" max="2100-12-31"></label>
+<label><span class="lab">เวลาเกิด <small class="inline"><input type="checkbox" name="${p}notime" aria-label="ไม่ทราบเวลาเกิด"> ไม่ทราบ</small></span><input type="time" name="${p}time"></label>
+<label>เพศ <select name="${p}gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
+</fieldset>`;
+
+export const TOOLS = {
+  match: {
+    title: 'ดูดวงคู่ เทียบดวงจีน 八字 สองคน', script: 'match.js',
+    desc: 'เทียบดวงจีนสี่เสาของสองคน: คะแนนเข้ากัน อีกฝ่ายเป็น十神อะไรของเรา ธาตุ日主เสริมหรือข่มกัน ปีนักษัตรชงหรือฮะ พร้อมคำอ่านความเข้ากัน',
+    intro: 'กรอกวันเกิดของคุณกับคนใกล้ชิด (คู่รัก หุ้นส่วน เพื่อน) ระบบจะเทียบดวงทั้งสี่เสา แล้วเปิดคำอ่านความเข้ากันของ日主ทั้งสองมุมและปีนักษัตร',
+    form: () => `<form id="f" class="two" autocomplete="off">${personFields('a_', 'คุณ')}${personFields('b_', 'อีกฝ่าย')}<button type="submit">เทียบดวง</button></form>`,
+    sets: ['compat-dm', 'compat-zod']
+  },
+  phone: {
+    title: 'วิเคราะห์เบอร์โทร คู่เลขดวงดาว + ธาตุเทียบดวงจีน', script: 'phone.js',
+    desc: 'วิเคราะห์เบอร์โทรศัพท์ฟรี: คะแนนคู่เลข ดาวประจำเลข คำพยากรณ์ ธาตุ河圖ของเบอร์ และเทียบกับธาตุเสริม (用神) ในดวงจีนของคุณ',
+    intro: 'กรอกเบอร์โทร (ดู 8 หลักท้าย) ระบบจะให้คะแนนคู่เลขทีละคู่ และถ้าคุณตั้งดวงไว้ที่หน้าแรกแล้ว จะเทียบธาตุของเบอร์กับธาตุเสริมในดวงให้ด้วย',
+    form: () => `<form id="f" autocomplete="off">
+<label>เบอร์โทร <input type="tel" name="number" inputmode="tel" placeholder="08x-xxx-xxxx" required maxlength="20"></label>
+<label class="check"><input type="checkbox" name="chart" checked> เทียบกับดวงของฉัน <small class="muted">(ดวงที่ตั้งไว้ในเครื่องนี้)</small></label>
+<button type="submit">วิเคราะห์</button></form>`,
+    sets: ['phone']
+  }
+};
+
+function toolBody(t) {
+  return `
+<nav class="crumbs"><a href="../">หน้าแรก</a></nav>
+<section class="hero"><h1>${esc(t.title)}</h1><p>${esc(t.intro)}</p></section>
+<section class="card">
+${t.form()}
+<div id="out" aria-live="polite"></div>
+</section>
+<p class="muted">คลังคำอ่านที่ใช้: ${t.sets.map(x => `<a href="../${SETS[x].dir}/">${esc(SETS[x].labelTh)}</a>`).join(' · ')}</p>
+<script src="../engine/hora.js"></script>
+<script type="module" src="../${t.script}"></script>`;
 }
 
 // ---------- หน้าคำอ่าน ----------
@@ -155,7 +198,7 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
 
   fs.rmSync(out, {recursive: true, force: true});
   const write = (rel, text) => { const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
-  for (const f of ['app.js', 'md.js', 'slug.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  for (const f of ['app.js', 'ui.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
 
@@ -163,6 +206,12 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
   write('index.html', layout({title: SITE_NAME, desc: 'ตั้งดวงจีนสี่เสา (八字 ปาจื้อ) ฟรี คำนวณทันทีในเบราว์เซอร์ พร้อมคำอ่านเฉพาะดวงจากคลัง ' + total.toLocaleString('en-US') + ' หัวข้อ: ธาตุตัวเอง ฤดูเกิด เสาวันเกิด 十神 ธาตุเสริม ดาวพิเศษ วัยจร ดวงปี และความเข้ากัน',
     body: homeBody(h, data, counts, totals), canonical: siteUrl}));
+
+  for (const [dir, t] of Object.entries(TOOLS)) {
+    const url = siteUrl + dir + '/';
+    urls.push(url);
+    write(dir + '/index.html', layout({title: t.title + ' | ' + SITE_NAME, desc: t.desc, depth: 1, canonical: url, body: toolBody(t)}));
+  }
 
   for (const s of SET_ORDER) {
     const all = LIB[s].items(), items = all.filter(k => data[s][k]);

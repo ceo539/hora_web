@@ -68,3 +68,29 @@ test('libraryKeys ในเบราว์เซอร์: ชิ้นคำอ
   }
   assert.ok(keys.some(k => k.key === '流年:' + c.pillars.day.stem + '@丙午'));
 });
+
+test('phone ในเบราว์เซอร์ = analyzePhone ของ hora · มีดวง = เทียบธาตุกับดวง', () => {
+  const L = engine(), h = loadHora();
+  const person = {birthDate: '1988-03-09', birthTime: '07:15', gender: 'หญิง'};
+  const r = plain(L.phone('081-234-5678', person));
+  assert.deepEqual(r, plain(h.ctx.analyzePhone('0812345678', h.get('apiNormalizePerson_')(person).input)));
+  assert.equal(r.digits, '12345678');
+  assert.ok(r.bazi && r.bazi.verdict && r.bazi.fit.stars >= 0 && r.bazi.fit.stars <= 5);
+  assert.equal(L.phone('0899999999').bazi, null);
+  // ทุกคู่เลขที่เครื่องมือขอคำอ่าน มีอยู่ในชุด phone
+  const keys = new Set(h.get('LIB_SETS').phone.items());
+  r.predictions.forEach(p => assert.ok(keys.has('เลข' + p.key), p.key));
+  assert.throws(() => L.phone('12345'), /อย่างน้อย 8 หลัก/);
+});
+
+test('relation ในเบราว์เซอร์: key ของคำอ่านความเข้ากันมีจริงในชุด compat-dm / compat-zod', () => {
+  const L = engine(), h = loadHora(), S = h.get('LIB_SETS');
+  const dm = new Set(S['compat-dm'].items()), zod = new Set(S['compat-zod'].items());
+  const ORDER = '子丑寅卯辰巳午未申酉戌亥';   // เหมือน site/match.js
+  const r = plain(L.relation({birthDate: '1990-05-12', birthTime: '08:00', gender: 'ชาย', name: 'คุณ'}, {birthDate: '1993-11-03', gender: 'หญิง', name: 'อีกฝ่าย'}));
+  assert.ok(dm.has(r.a.dayStem + '>' + r.b.dayStem) && dm.has(r.b.dayStem + '>' + r.a.dayStem));
+  const [x, y] = [r.a.yearBranch, r.b.yearBranch].sort((p, q) => ORDER.indexOf(p) - ORDER.indexOf(q));
+  assert.ok(zod.has(x + '×' + y));
+  assert.match(r.compare.bIntoA, /^อีกฝ่าย .+ คุณ/);
+  assert.ok(r.compare.score >= 0 && r.compare.score <= 100);
+});

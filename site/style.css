@@ -94,3 +94,34 @@ details.reading > .body { padding: 4px 20px 16px; }
 /* สารบัญ */
 .sets, .toc { padding-left: 1.2em; margin: 8px 0; }
 .sets li, .toc li { margin: 4px 0; }
+
+/* เครื่องมือ: ดูดวงคู่ · เบอร์โทร */
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+fieldset > label { display: flex; flex-direction: column; font-weight: 600; font-size: .92rem; }
+legend { font-weight: 700; padding: 0 6px; }
+form.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+form.two button { grid-column: 1 / -1; justify-self: start; }
+label.check { flex-direction: row; gap: 6px; align-items: center; font-weight: 400; }
+label.check input { padding: 0; }
+.meter { height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; max-width: 420px; }
+.meter i { display: block; height: 100%; border-radius: 5px; background: var(--muted); }
+.bar .meter { max-width: none; }
+.bg-wood { background: var(--wood) !important; } .bg-fire { background: var(--fire) !important; } .bg-earth { background: var(--earth) !important; }
+.bg-metal { background: var(--metal) !important; } .bg-water { background: var(--water) !important; }
+.good { color: var(--wood); } .bad { color: var(--fire); } .mixed { color: var(--earth); }
+.tag { display: inline-block; font-size: .78rem; padding: 0 8px; border-radius: 999px; background: var(--soft); font-weight: 600; }
+.pair { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; }
+.side { text-align: center; background: var(--soft); border-radius: 12px; padding: 10px 14px; flex: 1; max-width: 220px; }
+.vs { font-size: 1.6rem; color: var(--muted); }
+.score { font-size: 1.05rem; }
+.next { margin: 16px 0 0; font-size: .95rem; }
+.digits { display: flex; justify-content: center; gap: 4px; margin-top: 20px; }
+.digits span { flex: 0 1 2.2em; min-width: 0; text-align: center; font-size: clamp(1.1rem, 5vw, 1.5rem); font-weight: 700; background: var(--soft); border-radius: 8px; }
+table.pairs { min-width: 0; }
+.preds { padding-left: 0; list-style: none; }
+.preds li { margin: 6px 0; }
+.roles .bar { grid-template-columns: 6.5em 1fr 3.2em 6em; }
+@media (max-width: 560px) {
+  .roles .bar { grid-template-columns: 5.5em 1fr 2.8em; }
+  .roles .bar small { grid-column: 2 / -1; }
+}
