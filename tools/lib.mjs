@@ -40,7 +40,7 @@ export const SETS = {
   'day-pillar': {label: '🏮', labelTh: 'เสาวันเกิด'},
   'dm': {label: '☯️', labelTh: 'ธาตุตัวเอง 10 แบบ'},
   'god-pos': {label: '🎭', labelTh: 'ดาว十神ในแต่ละเสา'},
-  'yongshen': {label: '⚖️', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},
+  'yongshen': {label: '🍀', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},
   'nayin': {label: '🎵', labelTh: 'ธาตุชีวิตตามปีเกิด'},
   'shensha': {label: '✨', labelTh: 'ดาวพิเศษในแต่ละเสา'},
   'inter': {label: '🔗', labelTh: 'ฮะ ชง ไห่ เฮ้ง พัว ระหว่างเสา'},
