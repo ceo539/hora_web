@@ -10,7 +10,8 @@
     "dev": "node tools/build.mjs && node tools/serve.mjs",
     "generate": "node tools/generate.mjs",
     "import-csv": "node tools/import-csv.mjs",
-    "sync-hora": "node tools/sync-hora.mjs"
+    "sync-hora": "node tools/sync-hora.mjs",
+    "thai": "node tools/thai.mjs"
   },
   "engines": {
     "node": ">=20"

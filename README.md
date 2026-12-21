@@ -16,6 +16,7 @@ tools/
   build.mjs         สร้าง dist/ (หน้าแรก + หน้าคำอ่านทีละชุด + sitemap) — หน้าแรก/หน้า SEO เป็น HTML จริง
   generate.mjs      สร้างคำอ่านที่ยังขาดด้วย Local AI (รันบนเครื่องที่มี vLLM)
   import-csv.mjs    นำคำอ่านจากชีตคลังคำอ่านของ hora (ดาวน์โหลด CSV) เข้ามา
+  thai.mjs          ทำให้คำอ่านเป็นภาษาไทยล้วน (generate/import เรียกเอง · npm run thai)
   sync-hora.mjs     คัดลอกแกนคำนวณจาก repo hora (ตัดฟังก์ชันทดลองส่วนตัวออก)
   serve.mjs         เปิด dist/ บนเครื่อง
 test/               node --test (ไม่ต้องติดตั้งอะไร · Node ≥ 20)
@@ -67,6 +68,15 @@ git add content && git commit -m "คำอ่านเพิ่ม" && git push
 ตั้งค่าผ่าน env เท่านั้น: `LOCAL_LLM_URL` (ค่าเริ่มต้น `http://localhost:8000`) · `LOCAL_LLM_MODEL` (`base`) · `LOCAL_LLM_API_KEY` (ถ้า vLLM ตั้ง `--api-key`)
 
 > ⚠️ repo นี้เป็น public — **ห้าม**ใช้ self-hosted runner ของ GitHub Actions บนเครื่อง Local AI (pull request จาก fork สั่งรันโค้ดบนเครื่องได้) ให้รัน `generate.mjs` เองบนเครื่องแล้ว push
+
+### คำอ่านต้องเป็นภาษาไทยล้วน
+
+`generate.mjs` / `import-csv.mjs` ตัดคำอังกฤษที่ AI ใส่วงเล็บซ้ำความ และแทนคำที่พบบ่อย (BaZi → ปาจื้อ ฯลฯ) ให้เองก่อนบันทึก
+คำที่ยังเหลือจะขึ้นเตือน และ `npm test` จะไม่ผ่าน (เว็บไม่อัปเดต) จนกว่าจะแก้:
+
+```bash
+npm run thai                   # ทำความสะอาด content/ ทั้งหมด + บอกจุดที่ต้องแก้มือ (เพิ่มคำใน tools/thai.mjs ได้)
+```
 
 ### นำคำอ่านจากชีตของ hora
 

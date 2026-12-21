@@ -7,8 +7,15 @@ import path from 'node:path';
 import {build} from '../tools/build.mjs';
 import {SETS, SET_ORDER, readContent} from '../tools/lib.mjs';
 
-// ละติน (รวมเวียดนาม) · ซีริลลิก · ฮันกึล · คานะ · สัญลักษณ์ LaTeX
-const FOREIGN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF$\\]/;
+import {FOREIGN, thaiOnly, foreignBits} from '../tools/thai.mjs';
+
+test('thaiOnly: ตัดวงเล็บอังกฤษที่ซ้ำความ · แทนคำที่พบบ่อย · คงศัพท์จีน', () => {
+  assert.equal(thaiOnly('ระวังภาวะหมดไฟ (Burnout) และคิดมาก (Over-thinking, Stress)'), 'ระวังภาวะหมดไฟ และคิดมาก');
+  assert.equal(thaiOnly('เกิด Burnout (ภาวะหมดไฟ) ได้'), 'เกิด ภาวะหมดไฟ ได้');
+  assert.equal(thaiOnly('ในทางโหราศาสตร์ BaZi เมื่อ日主 甲 (ไม้+) ออกจาก Comfort Zone'), 'ในทางโหราศาสตร์ปาจื้อ เมื่อ日主 甲 (ไม้+) ออกจาก พื้นที่ปลอดภัยของตัวเอง');
+  assert.equal(thaiOnly('ไฟ $\\rightarrow$ ดิน'), 'ไฟ → ดิน');
+  assert.deepEqual(foreignBits(thaiOnly('คำแปลก xyz ตรงนี้')), ['คำแปลก xyz ตรงนี้']);
+});
 
 test('คำอ่านทุกชิ้น (ชื่อ + ข้อความ) ไม่มีคำภาษาอังกฤษหรืออักษรภาษาอื่น', () => {
   const bad = [];
