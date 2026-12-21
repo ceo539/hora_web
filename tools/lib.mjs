@@ -29,7 +29,9 @@ export function browserBundle() {
     parts.join('\n\n') + '\n\n    // libraryKeys(chart, ปี ค.ศ.) → ชิ้นคำอ่านที่ตรงกับดวง [{set, key, why}]\n' +
     '    // phone(เบอร์, person?) → analyzePhone ของ hora (มี person = เทียบธาตุของเบอร์กับดวง)\n' +
     '    const phone = function(number, person){ return analyzePhone(number, person ? apiNormalizePerson_(person).input : null); };\n' +
-    '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_, phone: phone}));\n  })();\n  return HoraLib.api_;\n}\n';
+    '    // almanac(ปี ค.ศ., เดือน 1–12, วัน) → ปฏิทินของวันนั้น: เสาปี · เสาวัน · ดาวประจำวัน (เหมาะ/เลี่ยง) · ราศีที่วันนั้นชง\n' +
+    '    const almanac = function(y, m, d){ const t = bkkDate(y, m - 1, d, 12, 0), dp = pillarDay(t); return {year: pillarYear(t), day: dp, officer: jianChu(t), clash: CLASH[dp[1]]}; };\n' +
+    '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_, phone: phone, almanac: almanac}));\n  })();\n  return HoraLib.api_;\n}\n';
 }
 
 // ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) · label = สัญลักษณ์ของชุด (เว็บไม่แสดงอักษรจีน) ----------

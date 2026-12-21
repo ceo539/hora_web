@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ซินแสหมู — เว็บดูดวงจีน 八字 สาธารณะ (GitHub Pages) · แกนคำนวณจาก ceo539/hora",
+  "description": "ซินแสจู — เว็บดูดวงจีน 八字 สาธารณะ (GitHub Pages) · แกนคำนวณจาก ceo539/hora",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "build": "node tools/build.mjs",
