@@ -726,3 +726,10 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 /* ภาพปกพอดีจอ: ไม่สูงเกินจอ (เห็นส่วนถัดไปโผล่ใต้ภาพ) · จอคอมกว้างไม่เกิน 960px อยู่กลาง */
 .slider.cover { max-width: min(100%, 960px, calc((100svh - 230px) * 1.79)); margin-left: auto; margin-right: auto; }
 @media (max-width: 600px) { .slider.cover { max-width: none; } }
+
+/* ---------- หน้าดูดวงตามเรื่อง ---------- */
+#out { scroll-margin-top: 96px; }
+.topic-hi { margin: 18px 0 6px; }
+.topic-more { margin-top: 16px; }
+.chips a { display: inline-block; padding: 8px 14px; border: 1px solid rgba(176, 138, 74, .45); background: #fff; color: var(--ink); text-decoration: none; }
+.chips a:hover, .chips a:focus-visible { background: var(--metal); }

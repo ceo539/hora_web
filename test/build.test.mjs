@@ -50,7 +50,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.equal(r.counts['flow-year'], 1);
   assert.equal(r.counts.inter, 0);
   assert.equal(r.totals['flow-year'], 600);
-  assert.equal(r.pages, 13, 'หน้าแรก + เครื่องมือ 2 หน้า + ดวงรายวัน + คลังคำอ่าน + เกี่ยวกับเรา + ติดต่อเรา + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
+  assert.equal(r.pages, 18, 'หน้าแรก + ดูดวงตามเรื่อง 5 หน้า + เครื่องมือ 2 หน้า + ดวงรายวัน + คลังคำอ่าน + เกี่ยวกับเรา + ติดต่อเรา + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
 
   const page = fs.readFileSync(path.join(out, 'day-master/jia-yin/index.html'), 'utf8');
   assert.match(page, /<h1>ธาตุตัวเอง 🌳ไม้หยาง เกิดเดือน 🐯ขาล<\/h1>/, 'อักษรจีนในหน้า → สัญลักษณ์ + คำไทย');
@@ -61,7 +61,6 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(page, /href="\.\.\/\.\.\/style\.css"/);
   assert.match(page, /rel="canonical" href="https:\/\/example\.test\/hora\/day-master\/jia-yin\/"/);
   assert.match(page, /ตรวจทานโดยซินแสแล้ว/);
-  assert.match(page, /<li class="sub">ย่อย<\/li>/);
   assert.match(page, /href="\.\.\/\.\.\/day-pillar\/jia-zi\/"/, 'ลิงก์ชุดที่เกี่ยวข้อง');
   assert.ok(!fs.existsSync(path.join(out, 'day-master/jia-mao')), 'ไม่มีข้อความ = ไม่สร้างหน้า');
 
@@ -114,12 +113,23 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   // เจ้าของสั่ง: ไม่ใช้คำว่า ปาจื้อ · ไม่โชว์จำนวนคำอ่าน · ไม่เขียนว่าไม่เก็บวันเกิด · ไม่บอกว่าเอไอเขียน · ไม่บอกวิธีคำนวณ
   for (const [n, h] of [['home', home], ['about', about]]) assert.doesNotMatch(h, /ปาจื้อ|1,464|คำนวณอย่างไร|ยี่สิบสี่สารท|สัดส่วนธาตุ|ไม่เก็บวันเกิด|ไม่ส่งข้อมูลวันเกิด|ไม่ถูกส่งออก|เบราว์เซอร์|เอไอ|ปัญญาประดิษฐ์/, n);
   assert.match(about, /aria-current="page">เกี่ยวกับเรา/);
+  // หน้าดูดวงตามเรื่อง (คำที่คนค้นมาก): ฟอร์ม ชื่อ นามสกุล วันเกิด เวลาเกิด · ไม่มีอักษรจีน
+  for (const [dir, topic] of [['love', 'love'], ['career', 'career'], ['money', 'money'], ['health', 'health'], ['year-2570', 'year']]) {
+    const t = fs.readFileSync(path.join(out, dir, 'index.html'), 'utf8');
+    assert.match(t, new RegExp(`data-topic="${topic}"`), dir);
+    assert.match(t, /name="name"[\s\S]*name="surname"[\s\S]*name="date"[\s\S]*name="time"/, dir + ' ฟอร์มชื่อ นามสกุล วันเกิด เวลาเกิด');
+    assert.match(t, /<script type="module" src="\.\.\/topic\.js"><\/script>/, dir);
+    assert.doesNotMatch(t, /[\u3400-\u9fff]/, dir + ' ไม่มีอักษรจีน');
+  }
+  assert.match(home, /<h1>ดูดวงวันเดือนปีเกิด ฟรี<\/h1>/);
+  assert.match(home, /data-topic="all"/);
+  assert.doesNotMatch(page, /ข้อมูลที่ระบบคำนวณ/, 'ไม่โชว์ข้อมูลที่ระบบคำนวณใต้คำอ่าน');
   const contact = fs.readFileSync(path.join(out, 'contact/index.html'), 'utf8');
   assert.match(contact, /ช่องทางติดต่อกำลังจะเปิดเร็ว ๆ นี้/, 'ยังไม่ใส่ช่องทาง = แจ้งว่าเร็ว ๆ นี้');
   assert.doesNotMatch(contact, /mailto:/);
 
   const sm = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
-  assert.equal((sm.match(/<loc>/g) || []).length, 13);
+  assert.equal((sm.match(/<loc>/g) || []).length, 18);
   assert.match(sm, /<loc>https:\/\/example\.test\/hora\/match\/<\/loc>/);
   assert.doesNotMatch(sm, /interactions/, 'สารบัญที่ยังว่างไม่อยู่ใน sitemap');
   assert.match(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /href="https:\/\/example\.test\/hora\/style\.css"/);
@@ -134,7 +144,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   const phone = fs.readFileSync(path.join(out, 'phone/index.html'), 'utf8');
   assert.match(phone, /name="number"/);
   assert.match(phone, /name="chart"/);
-  assert.match(phone, /href="\.\.\/phone-pair\/"/, 'ลิงก์สารบัญคู่เลขเบอร์');
+  assert.doesNotMatch(phone + fs.readFileSync(path.join(out, 'match/index.html'), 'utf8'), /[\u3400-\u9fff]/, 'หน้าเบอร์/ดวงคู่ไม่มีอักษรจีน');
   assert.match(home, /href="match\/"/);
   assert.match(home, /href="phone\/"/);
 });
