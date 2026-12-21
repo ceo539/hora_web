@@ -111,7 +111,8 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(page, /<a href="\.\.\/\.\.\/about\/">เกี่ยวกับเรา<\/a>/, 'เมนูหลักทุกหน้า');
   assert.match(page, /<a href="\.\.\/\.\.\/library\/" aria-current="page">คลังคำอ่าน<\/a>/, "เมนูบอกหน้าปัจจุบัน");
   const about = fs.readFileSync(path.join(out, 'about/index.html'), 'utf8');
-  assert.match(about, /<h2>ความเป็นส่วนตัว<\/h2>/);
+  // เจ้าของสั่ง: ไม่ใช้คำว่า ปาจื้อ · ไม่โชว์จำนวนคำอ่าน · ไม่เขียนว่าไม่เก็บวันเกิด · ไม่บอกว่าเอไอเขียน
+  for (const [n, h] of [['home', home], ['about', about]]) assert.doesNotMatch(h, /ปาจื้อ|1,464|ไม่เก็บวันเกิด|ไม่ส่งข้อมูลวันเกิด|ไม่ถูกส่งออก|เบราว์เซอร์|เอไอ|ปัญญาประดิษฐ์/, n);
   assert.match(about, /aria-current="page">เกี่ยวกับเรา/);
   const contact = fs.readFileSync(path.join(out, 'contact/index.html'), 'utf8');
   assert.match(contact, /ช่องทางติดต่อกำลังจะเปิดเร็ว ๆ นี้/, 'ยังไม่ใส่ช่องทาง = แจ้งว่าเร็ว ๆ นี้');
