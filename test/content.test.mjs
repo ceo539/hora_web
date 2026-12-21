@@ -26,6 +26,15 @@ test('คำอ่านทุกชิ้น (ชื่อ + ข้อควา
   assert.deepEqual(bad.slice(0, 20), [], 'พบ ' + bad.length + ' จุด');
 });
 
+test('คำอ่านใช้น้ำเสียงเดียวกัน: ไม่มีคำลงท้าย ครับ/ค่ะ', () => {
+  const bad = [];
+  for (const s of SET_ORDER) for (const [k, e] of Object.entries(readContent(s))) for (const f of ['title', 'text']) {
+    const m = String(e[f] || '').match(/.{0,15}(?:ครับ|ค่ะ).{0,5}/);
+    if (m) bad.push(s + ' ' + k + ' ' + f + ': ' + m[0].replace(/\n/g, ' '));
+  }
+  assert.deepEqual(bad.slice(0, 20), [], 'พบ ' + bad.length + ' จุด');
+});
+
 test('หน้าเว็บที่ build จริงไม่มีคำภาษาอังกฤษในข้อความที่ผู้ใช้เห็น', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'hora-web-th-'));
   build({out, siteUrl: 'https://example.test/'});
