@@ -53,7 +53,7 @@ const DISCLAIMER = 'คำอ่านในเว็บนี้เขียน
 let SITE_URL = '';   // ตั้งใน build() · ใช้ทำที่อยู่เต็มของรูปตอนแชร์ลิงก์
 const LOGO = up => `<img class="logo" src="${up}logo.webp" alt="" width="56" height="56">`;
 // ชื่อแบรนด์ (ตัวอักษรทองจากโลโก้)
-const NAME = up => `<img class="name" src="${up}logo-name.webp" alt="ซินแสจู" width="117" height="50">`;
+const NAME = up => `<img class="name" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="94" height="52">`;
 function layout({title, desc, body, depth = 0, canonical, root, here = ''}) {
   const up = root || '../'.repeat(depth);   // 404.html ถูกเสิร์ฟจากทุก path → ใช้ URL เต็ม
   return `<!doctype html>
@@ -455,7 +455,7 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
   const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
   for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
-  for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-name.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
+  for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
 

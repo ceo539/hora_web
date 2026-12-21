@@ -684,3 +684,10 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 .foot-brand .word { height: 84px; }
 @media (max-width: 440px) { .brand .logo { width: 48px; height: 48px; } .brand .name { height: 40px; } }
 @media (max-width: 360px) { .brand .logo { width: 42px; height: 42px; } .brand .name { height: 34px; } }
+/* หัวเว็บ: โลโก้ครบทุกบรรทัด (ชื่อ + เส้นเมฆ + คำโปรย) ขนาดพอดี */
+.brand .logo { width: 48px; height: 48px; }
+.brand .name { height: 52px; }
+@media (max-width: 440px) { .brand .logo { width: 40px; height: 40px; } .brand .name { height: 44px; } }
+@media (max-width: 360px) { .brand .logo { width: 36px; height: 36px; } .brand .name { height: 40px; } }
+.foot-brand .logo { width: 64px; height: 64px; }
+.foot-brand .word { height: 64px; }
