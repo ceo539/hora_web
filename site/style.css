@@ -659,3 +659,20 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
   .tabbar a i, .tabbar a.mid i { width: auto; height: auto; margin: 0; background: none; box-shadow: none; font-size: 1.15rem; border: 0; }
   body { padding-bottom: 80px; }
 }
+
+/* โลโก้ใหม่: เหรียญทอง + ชื่อตัวอักษรทอง (รูป) */
+.brand { gap: 8px; }
+.brand .logo { width: 48px; height: 48px; }
+.brand .name { height: 42px; width: auto; display: block; }
+.foot-brand { gap: 12px; }
+.foot-brand .logo { width: 64px; height: 64px; }
+.foot-brand .word { height: 72px; width: auto; display: block; }
+.lh-from .logo { width: 34px; height: 34px; }
+@media (max-width: 440px) { .brand .logo { width: 40px; height: 40px; } .brand .name { height: 34px; } .brand { gap: 6px; } }
+/* จอคอม: ให้เมนู "ดวงรายวัน" เป็นปุ่มทองแทนป้ายแยก เมนูจะได้อยู่แถวเดียว */
+@media (min-width: 901px) {
+  .top-line { display: none; }
+  .top .menu { flex-wrap: nowrap; }
+  .top .menu a { white-space: nowrap; }
+  .top .menu a.nav-line { background: var(--metal); color: var(--ink); border: 0; font-weight: 500; box-shadow: 0 4px 12px rgba(120, 90, 40, .25); }
+}

@@ -51,7 +51,9 @@ const promo = up => `<section class="card promo">
 const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 let SITE_URL = '';   // ตั้งใน build() · ใช้ทำที่อยู่เต็มของรูปตอนแชร์ลิงก์
-const LOGO = up => `<img class="logo" src="${up}logo.svg" alt="" width="36" height="36">`;
+const LOGO = up => `<img class="logo" src="${up}logo.webp" alt="" width="44" height="44">`;
+// ชื่อแบรนด์ (ตัวอักษรทองจากโลโก้)
+const NAME = up => `<img class="name" src="${up}logo-name.webp" alt="ซินแสจู" width="103" height="44">`;
 function layout({title, desc, body, depth = 0, canonical, root, here = ''}) {
   const up = root || '../'.repeat(depth);   // 404.html ถูกเสิร์ฟจากทุก path → ใช้ URL เต็ม
   return `<!doctype html>
@@ -69,7 +71,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <meta property="og:image" content="${SITE_URL}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<link rel="icon" type="image/svg+xml" href="${up}logo.svg">
+<link rel="icon" type="image/png" href="${up}favicon.png">
 <link rel="apple-touch-icon" href="${up}icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,7 +79,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="${up}" aria-label="ซินแสจู หน้าแรก">${LOGO(up)}<b>ซินแส<span>จู</span></b></a>
+<header class="top"><a class="brand" href="${up}" aria-label="ซินแสจู หน้าแรก">${LOGO(up)}${NAME(up)}</a>
 ${here === 'line' ? '' : `<a class="top-line" href="${up}line/">☀️ ดวงรายวัน <b>ฟรี ${PLAN.trialDays} วัน</b></a>`}
 <input type="checkbox" id="menu-t" class="menu-t" aria-label="เปิดเมนู"><label for="menu-t" class="menu-b" aria-hidden="true"><i></i><i></i><i></i></label>
 <nav class="menu" aria-label="เมนูหลัก">${MENU.map(([k, t, u]) =>
@@ -86,7 +88,7 @@ ${here === 'line' ? '' : `<a class="top-line" href="${up}line/">☀️ ดวง
 ${body}
 </main>
 <footer><div class="foot">
-<div><p class="foot-brand">${LOGO(up)}<b>ซินแส<span>จู</span></b></p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
+<div><p class="foot-brand">${LOGO(up)}<img class="word" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="127" height="70"></p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
 <div><p class="foot-h">ดูดวง</p><a href="${up}">ดูดวงฟรี</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์มงคล</a><a href="${up}library/">คลังคำอ่าน</a></div>
 <div><p class="foot-h">ซินแสจู</p><a href="${up}line/">ดวงรายวันทางไลน์</a><a href="${up}about/">เกี่ยวกับเรา</a><a href="${up}contact/">ติดต่อเรา</a></div>
 </div>
@@ -452,8 +454,8 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   fs.rmSync(out, {recursive: true, force: true});
   // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
   const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
-  for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css', 'logo.svg']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
-  for (const f of ['icon-180.png', 'og.jpg']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
+  for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-name.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
 
