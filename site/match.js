@@ -1,0 +1,82 @@
+// หน้าดูดวงคู่ (/match/): สองวันเกิด → HoraLib().relation (apiRelation ของ hora) + คำอ่านชุด compat-dm (ทั้งสองมุม) และ compat-zod
+// คำนวณในเบราว์เซอร์ทั้งหมด · จำเฉพาะดวง "คุณ" (ที่อยู่ร่วมกับหน้าแรก) และดวงอีกฝ่ายแยกไว้ในเบราว์เซอร์นี้เท่านั้น
+import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, meter, readPerson, fillPerson, wireNoTime} from './ui.js';
+
+const form = document.getElementById('f');
+const out = document.getElementById('out');
+const me = storage(STORE), them = storage('hora_web:partner');
+const reader = makeReader('../');
+const BRANCH_ORDER = '子丑寅卯辰巳午未申酉戌亥';   // ลำดับของ key ชุด compat-zod (ตัวน้อยก่อน)
+
+const ELEM_REL = {
+  same: 'ธาตุเดียวกัน — เข้าใจกันง่าย แต่ก็แข่งกันได้',
+  a_generates_b: 'ธาตุของคุณให้กำเนิดธาตุอีกฝ่าย — คุณเป็นฝ่ายให้/ดูแล',
+  b_generates_a: 'ธาตุของอีกฝ่ายให้กำเนิดธาตุคุณ — อีกฝ่ายหนุนคุณ',
+  a_controls_b: 'ธาตุของคุณข่มธาตุอีกฝ่าย — คุณเป็นฝ่ายคุมเกม',
+  b_controls_a: 'ธาตุของอีกฝ่ายข่มธาตุคุณ — อีกฝ่ายกดดัน/กำกับคุณ'
+};
+const YEAR_REL = {
+  clash: ['bad', 'ปีนักษัตรชงกัน (相沖) — มุมมองชีวิตต่างกัน ต้องปรับเข้าหากัน'],
+  liuhe: ['good', 'ปีนักษัตรฮะกัน (六合)'],
+  sanhe: ['good', 'ปีนักษัตรอยู่กลุ่มสามฮะเดียวกัน (三合)'],
+  none: ['', 'ปีนักษัตรไม่ชงไม่ฮะกัน']
+};
+const SENT = {good: ['good', 'ดี'], bad: ['bad', 'ระวัง'], mixed: ['mixed', 'มีทั้งสองด้าน']};
+
+function side(label, x) {
+  return `<div class="side"><div class="plabel">${label}</div><div class="stem el-${ELEM_CLASS[x.elem]}">${esc(x.dayStem)}</div>` +
+    `<small>日主 ธาตุ${esc(x.elemTh)} · ปี${esc(x.animalTh)} <span class="zh">${esc(x.yearBranch)}</span></small></div>`;
+}
+
+function relationHtml(r) {
+  const c = r.compare, yr = YEAR_REL[r.yearBranch.type] || YEAR_REL.none;
+  const bg = c.score >= 60 ? 'bg-wood' : c.score >= 40 ? 'bg-earth' : 'bg-fire';   // ช่วงเดียวกับระดับของ compareCharts
+  return `
+<div class="pair">${side('คุณ', r.a)}<div class="vs">×</div>${side('อีกฝ่าย', r.b)}</div>
+<div class="summary">
+<p class="score"><strong>คะแนนเทียบดวง ${esc(c.score)}/100</strong> · ${esc(c.level)}</p>
+${meter(c.score, bg)}
+<p><strong>อีกฝ่ายเป็น ${esc(r.aViewsB.god)} ${esc(r.aViewsB.godTh)} ของคุณ</strong> — ${esc(r.aViewsB.meaning)}</p>
+<p><strong>คุณเป็น ${esc(r.bViewsA.god)} ${esc(r.bViewsA.godTh)} ของอีกฝ่าย</strong> — ${esc(r.bViewsA.meaning)}</p>
+<p>${esc(ELEM_REL[r.element.type] || '')}</p>
+<p>ธาตุในดวง: ${esc(c.bIntoA)} · ${esc(c.aIntoB)}</p>
+<p class="${yr[0]}">${esc(yr[1])}${r.yearBranch.elemTh ? ' · ได้ธาตุ' + esc(r.yearBranch.elemTh) : ''}</p>
+${c.interactions.length ? `<details class="facts-box"><summary>จุดที่ดวงทั้งสองกระทบกัน (${c.interactions.length})</summary><ul class="facts">${c.interactions.map(i => {
+    const s = SENT[i.sentiment] || ['', ''];
+    return `<li><span class="tag ${s[0]}">${esc(s[1])}</span> ${esc(i.label)}: คุณ ${esc(i.aDesc)} · อีกฝ่าย ${esc(i.bDesc)}${i.elemTh ? ' → ธาตุ' + esc(i.elemTh) : ''}</li>`;
+  }).join('')}</ul></details>` : ''}
+</div>`;
+}
+
+async function show(a, b) {
+  let r;
+  try {
+    // name ใช้ในประโยคผลเทียบธาตุ (bIntoA/aIntoB) ของตัวคำนวณ
+    r = window.HoraLib().relation({...toPerson(a), name: 'คุณ'}, {...toPerson(b), name: 'อีกฝ่าย'});
+  } catch (e) {
+    out.innerHTML = `<p class="error">${apiError(e)}</p>`;
+    return;
+  }
+  const ya = r.a.yearBranch, yb = r.b.yearBranch;
+  const zod = BRANCH_ORDER.indexOf(ya) <= BRANCH_ORDER.indexOf(yb) ? ya + '×' + yb : yb + '×' + ya;
+  out.innerHTML = relationHtml(r) + (a.notime || b.notime ? '<p class="muted">มีฝ่ายที่ไม่ทราบเวลาเกิด: ไม่นับเสายามของฝ่ายนั้น ผลเทียบดวงอาจคลาดเคลื่อน</p>' : '') +
+    '<div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>';
+  document.getElementById('readings').innerHTML = await reader.groupsHtml([
+    {title: 'จากมุมของคุณ', items: [{set: 'compat-dm', key: r.a.dayStem + '>' + r.b.dayStem}], open: true},
+    {title: 'จากมุมของอีกฝ่าย', items: [{set: 'compat-dm', key: r.b.dayStem + '>' + r.a.dayStem}]},
+    {title: 'ปีนักษัตร', items: [{set: 'compat-zod', key: zod}]}
+  ]);
+}
+
+wireNoTime(form, 'a_');
+wireNoTime(form, 'b_');
+form.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const a = readPerson(form, 'a_'), b = readPerson(form, 'b_');
+  if (!a.date || !b.date) return;
+  me.set(a);
+  them.set(b);
+  show(a, b);
+});
+fillPerson(form, me.get(), 'a_');
+fillPerson(form, them.get(), 'b_');

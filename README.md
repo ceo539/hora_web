@@ -9,7 +9,8 @@
 
 ```
 vendor/hora/        แกนคำนวณจาก hora (solar · code · analysis · api · library · phone) — ห้ามแก้ด้วยมือ ใช้ npm run sync-hora
-site/               ไฟล์หน้าเว็บ: app.js (ตั้งดวง + ประกอบคำอ่าน) · md.js (Markdown → HTML ปลอดภัย) · slug.js (ที่อยู่หน้า) · style.css
+site/               ไฟล์หน้าเว็บ: app.js (ตั้งดวง + ประกอบคำอ่าน) · match.js (ดูดวงคู่) · phone.js (เบอร์โทร) · ui.js (ของใช้ร่วม)
+                    md.js (Markdown → HTML ปลอดภัย) · slug.js (ที่อยู่หน้า) · style.css
 content/            คำอ่าน <ชุด>.json — 13 ชุด (ดูตารางด้านล่าง)
 tools/
   build.mjs         สร้าง dist/ (หน้าแรก + หน้าคำอ่านทีละชุด + sitemap) — หน้าแรก/หน้า SEO เป็น HTML จริง
@@ -33,12 +34,17 @@ test/               node --test (ไม่ต้องติดตั้งอ�
 | `shensha` 神煞×ตำแหน่ง | 49 | `/stars/` | ดาวที่พบในดวง |
 | `inter` 刑沖合害×คู่เสา | 272 | `/interactions/` | ฮะ/ชง/ไห่/เฮ้ง/พัว ที่มีในดวง |
 | `luck` 大運×十神×ช่วงวัย | 40 | `/luck-pillar/` | วัยจรปัจจุบัน |
-| `compat-dm` 日主×日主 | 100 | `/match-day-master/` | (หน้าอ่านอย่างเดียว) |
-| `compat-zod` ปีนักษัตร | 78 | `/match-zodiac/` | (หน้าอ่านอย่างเดียว) |
-| `phone` คู่เลขเบอร์ | 55 | `/phone-pair/` | (หน้าอ่านอย่างเดียว) |
+| `compat-dm` 日主×日主 | 100 | `/match-day-master/` | `/match/` ดูดวงคู่ (ทั้งสองมุม) |
+| `compat-zod` ปีนักษัตร | 78 | `/match-zodiac/` | `/match/` ดูดวงคู่ |
+| `phone` คู่เลขเบอร์ | 55 | `/phone-pair/` | `/phone/` วิเคราะห์เบอร์ (คู่เลขที่มีในเบอร์) |
 | `flow-year` 流年 日主×ปี | 600 | `/year-forecast/` | ปีปัจจุบัน |
 
 รายการ/ข้อเท็จจริง/prompt ของทุกชุดอยู่ที่ `hora/src/library.js` (`LIB_SETS`) และชิ้นที่ตรงกับดวงหนึ่งหาด้วย `libChartKeys_` (ในเบราว์เซอร์ = `HoraLib().libraryKeys(chart, ปี)`) — เพิ่ม/แก้ชุดที่ hora แล้ว sync
+
+## เครื่องมือ (คำนวณในเบราว์เซอร์ทั้งหมด)
+
+- `/match/` ดูดวงคู่ — `HoraLib().relation()` (คะแนนเทียบดวง · 十神 ที่มองกัน · ธาตุ日主 · ปีนักษัตร · จุดกระทบ) + คำอ่าน compat-dm/compat-zod · ดวง "คุณ" ใช้ร่วมกับหน้าแรก
+- `/phone/` วิเคราะห์เบอร์ — `HoraLib().phone()` (= `analyzePhone` ของ hora) + คำอ่านคู่เลข · ติ๊ก "เทียบกับดวงของฉัน" = ใช้ดวงที่ตั้งไว้ในเครื่องเทียบธาตุ 河圖 กับ 用神/忌神 · ไม่จำเบอร์
 
 ## ใช้งาน
 

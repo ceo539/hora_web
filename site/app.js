@@ -1,18 +1,12 @@
 // หน้าแรก: ตั้งดวงในเบราว์เซอร์ด้วย HoraLib (engine/hora.js) แล้วดึงชิ้นคำอ่านที่ตรงกับดวงมาประกอบเป็นคำอ่านเฉพาะบุคคล
 // ชิ้นไหนตรงกับดวง = HoraLib().libraryKeys() (libChartKeys_ ของ hora) · ข้อความอยู่ที่ data/<set>/<slug>.json
 // ข้อมูลวันเกิดไม่ถูกส่งไปไหน — จำค่าที่กรอกล่าสุดไว้ในเบราว์เซอร์นี้เท่านั้น (localStorage)
-import {escapeHtml as esc, renderMd} from './md.js';
-import {dataUrl} from './slug.js';
+import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, readPerson, fillPerson, wireNoTime} from './ui.js';
 
-const STORE = 'hora_web:last';
 const form = document.getElementById('f');
 const out = document.getElementById('out');
-const ELEM_CLASS = {'木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water'};
-
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } },
-  set(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch {} }
-};
+const store = storage(STORE);
+const reader = makeReader('');
 
 // กลุ่มของคำอ่านบนหน้า (ลำดับการแสดง) · open = เปิดไว้ตั้งแต่แรก
 const GROUPS = [
@@ -25,13 +19,6 @@ const GROUPS = [
   {title: 'วัยจร (大運) ตอนนี้', sets: ['luck']},
   {title: 'ดวงปีนี้ (流年)', sets: ['flow-year']}
 ];
-
-const dataCache = {};
-function loadOne(set, key) {
-  const url = dataUrl(set, key);
-  if (!dataCache[url]) dataCache[url] = fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  return dataCache[url];
-}
 
 function pillarCell(label, p, show) {
   if (!show) return `<div class="pillar unknown"><div class="plabel">${label}</div><div class="stem">?</div><div class="branch">?</div><small>ไม่ทราบเวลา</small></div>`;
@@ -51,32 +38,13 @@ function elemBars(chart) {
     `<div class="bar"><span>${esc(e.elemTh)}</span><i class="el-${ELEM_CLASS[e.elem]}" style="width:${Math.max(2, e.pct)}%"></i><b>${e.pct}%</b></div>`).join('') + '</div>';
 }
 
-function readingHtml(e, open) {
-  return `<details class="card reading"${open ? ' open' : ''}><summary>${esc(e.title)}</summary><div class="body">${renderMd(e.text)}<p><a href="${esc(e.url)}">เปิดหน้าคำอ่านนี้ ›</a></p></div></details>`;
-}
-
-// ประกอบคำอ่านทั้งหมดของดวง: ดึงเฉพาะชิ้นที่ตรงกับดวง (ชิ้นที่ยังไม่มีข้อความ = นับเป็น "กำลังจัดทำ")
-async function readingsHtml(keys) {
-  const got = await Promise.all(keys.map(k => loadOne(k.set, k.key).then(e => ({...k, e}))));
-  let missing = 0;
-  const parts = GROUPS.map(g => {
-    const items = got.filter(x => g.sets.includes(x.set));
-    const have = items.filter(x => x.e);
-    missing += items.length - have.length;
-    if (!have.length) return '';
-    return `<section class="group"><h2>${esc(g.title)}</h2>${have.map((x, i) => readingHtml(x.e, g.open || i === 0 && have.length === 1)).join('')}</section>`;
-  }).join('');
-  return (parts || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
-    (missing ? `<p class="muted">อีก ${missing} หัวข้อที่ตรงกับดวงนี้กำลังจัดทำ</p>` : '');
-}
-
 async function show(v) {
   let chart;
   try {
     // ใช้ระบบเดียว: ค่าเริ่มต้นของตัวคำนวณ (เดือนตัดที่ 中氣 · ยาม 子 00–02 น.) — ไม่ส่ง system
-    chart = window.HoraLib().chart({birthDate: v.date, birthTime: v.notime ? '' : v.time, gender: v.gender});
+    chart = window.HoraLib().chart(toPerson(v));
   } catch (e) {
-    out.innerHTML = `<p class="error">${esc(e.message.replace(/^Hora API:\s*/, ''))}</p>`;
+    out.innerHTML = `<p class="error">${apiError(e)}</p>`;
     return;
   }
   const P = chart.pillars, dm = chart.dayMaster, timeKnown = chart.person.timeKnown;
@@ -89,25 +57,18 @@ async function show(v) {
 ${elemBars(chart)}
 ${timeKnown ? '' : '<p class="muted">ไม่ทราบเวลาเกิด: ไม่แสดงเสายาม และสัดส่วนธาตุ/ความแข็งอ่อนอาจคลาดเคลื่อน</p>'}
 </div>
+<p class="next">ต่อจากดวงนี้: <a href="match/">ดูดวงคู่กับคนใกล้ชิด ›</a> · <a href="phone/">เทียบเบอร์โทรกับดวง ›</a></p>
 <div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>`;
   const keys = window.HoraLib().libraryKeys(chart, new Date().getFullYear());
-  document.getElementById('readings').innerHTML = await readingsHtml(keys);
+  document.getElementById('readings').innerHTML = await reader.groupsHtml(GROUPS.map(g => ({...g, items: keys.filter(k => g.sets.includes(k.set))})));
 }
 
-form.notime.addEventListener('change', () => { form.time.disabled = form.notime.checked; });
+wireNoTime(form);
 form.addEventListener('submit', ev => {
   ev.preventDefault();
-  const v = {date: form.date.value, time: form.time.value, notime: form.notime.checked, gender: form.gender.value};
+  const v = readPerson(form);
   if (!v.date) return;
   store.set(v);
   show(v);
 });
-
-const last = store.get();
-if (last && last.date) {
-  form.date.value = last.date;
-  form.time.value = last.time || '';
-  form.notime.checked = !!last.notime;
-  form.time.disabled = !!last.notime;
-  form.gender.value = last.gender || 'ชาย';
-}
+fillPerson(form, store.get());
