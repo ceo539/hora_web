@@ -6,10 +6,11 @@
   --btn-grad: linear-gradient(135deg, #f3d58b 0%, #d9b15f 45%, #b0832f 100%);
   --accent: #9a6d1f; --accent-ink: #3a2a18; --soft: #f1e5cc;
   --wood: #2e7d32; --fire: #c0392b; --earth: #9a6b2a; --metal: #5f7380; --water: #1f62b0;
-  --serif: "Noto Serif Thai", "Noto Sans Thai", serif;
+  --serif: "Noto Serif Thai", serif;   /* แบบอักษรเดียวทั้งเว็บ (ตรงกับชื่อในโลโก้) */
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, rgba(217, 177, 95, .22), transparent 70%) no-repeat, var(--bg); color: var(--ink); font: 16px/1.75 "Noto Sans Thai", system-ui, sans-serif; }
+body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, rgba(217, 177, 95, .22), transparent 70%) no-repeat, var(--bg); color: var(--ink); font: 16px/1.8 var(--serif); }
+button, input, select, textarea { font-family: inherit; }
 a { color: var(--accent); }
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
 
@@ -325,7 +326,7 @@ ul.rows.card { padding: 4px 16px; }
 .stats small { display: block; color: var(--muted); }
 .stats b { font-family: var(--serif); font-size: 1.5rem; color: var(--gold-hi); }
 h2.sec { margin: 26px 0 0; font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; }
-h2.sec small { font-family: "Noto Sans Thai", sans-serif; font-weight: 400; font-size: .85rem; color: var(--muted); }
+h2.sec small { font-family: inherit; font-weight: 400; font-size: .85rem; color: var(--muted); }
 
 /* แถบเมนูล่างแบบแอป (มือถือ) */
 .tabbar { display: none; }
