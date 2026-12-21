@@ -2,6 +2,7 @@
 // ติ๊ก "เทียบกับดวงของฉัน" = ใช้ดวงที่กรอกล่าสุดในหน้าแรก (เก็บในเบราว์เซอร์นี้) เทียบธาตุ 河圖 ของเบอร์กับ 用神/忌神
 // เบอร์และวันเกิดไม่ถูกส่งไปไหน · ไม่จำเบอร์ที่กรอก
 import {esc, ELEM_CLASS, ELEM_TH_CLASS, STORE, storage, toPerson, apiError, makeReader, meter} from './ui.js';
+import {zhDom} from './zh.js';
 
 const form = document.getElementById('f');
 const out = document.getElementById('out');
@@ -16,7 +17,7 @@ function baziHtml(z) {
   return `<section class="card">
 <h2>เทียบกับดวงของคุณ</h2>
 <p><strong>${esc(z.verdict)}</strong> · ความเหมาะ ${'★'.repeat(z.fit.stars)}${'☆'.repeat(Math.max(0, 5 - z.fit.stars))} ${esc(z.fit.label)}</p>
-<p class="muted">日主 ${esc(z.dayStem)} ธาตุ${esc(z.dayElemTh)} · ธาตุเสริม ${z.favorable.map(esc).join(' · ')} · ธาตุระวัง ${z.unfavorable.map(esc).join(' · ')}</p>
+<p class="muted">ธาตุตัวเอง ${esc(z.dayElemTh)} · ธาตุเสริม ${z.favorable.map(esc).join(' · ')} · ธาตุระวัง ${z.unfavorable.map(esc).join(' · ')}</p>
 <div class="bars roles">${roles}</div>
 ${z.insights.map(i => `<p class="${i.level === 'warn' ? 'bad' : ''}">${esc(i.text)}</p>`).join('')}
 <p>เลขที่เสริมดวง: <strong>${z.digitsGood.map(esc).join(' ')}</strong> · เลขที่ควรเลี่ยง: ${z.digitsAvoid.map(esc).join(' ')}</p>
@@ -46,10 +47,11 @@ ${r.band.warn ? `<p class="bad">${esc(r.band.warn)}</p>` : ''}
 <tr><th>ผล</th>${r.pairs.map(x => `<td class="${GRADE_CLASS[x.grade]}">${esc(x.gradeTh)}</td>`).join('')}</tr></tbody></table></div>
 <h2>คำพยากรณ์ตามน้ำหนักคู่เลข</h2>
 <ul class="preds">${r.predictions.map(p => `<li><span class="tag ${GRADE_CLASS[p.grade]}">${p.pct}%</span> <strong>${esc(p.pair)}</strong> ${esc(p.label)} <small class="muted">${esc(p.stars)} · ${esc(p.gradeTh)}</small></li>`).join('')}</ul>
-<h2>ธาตุของเบอร์ (河圖)</h2>
+<h2>ธาตุของเบอร์</h2>
 <div class="bars">${r.elements.map(e => `<div class="bar"><span>${esc(e.elemTh)}</span>${meter(e.pct, 'bg-' + ELEM_CLASS[e.elem])}<b>${e.pct}%</b></div>`).join('')}</div>
 ${r.bazi ? baziHtml(r.bazi) : (saved && saved.date ? '' : '<p class="muted">อยากรู้ว่าเบอร์นี้เข้ากับดวงไหม: <a href="../#chart">ตั้งดวงที่หน้าแรก</a> แล้วกลับมาติ๊ก "เทียบกับดวงของฉัน"</p>')}
 <div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>`;
+  zhDom(out);   // ข้อความจากตัวคำนวณ (เช่น 財多身弱 ในคำแนะนำ) → สัญลักษณ์ + คำไทย
   // ชิ้นคำอ่านของคู่เลขแต่ละชนิด เรียงตามน้ำหนักคำพยากรณ์ (คู่ซ้ำท้ายรวมอยู่แล้ว)
   document.getElementById('readings').innerHTML = await reader.groupsHtml([
     {title: 'ความหมายคู่เลขในเบอร์นี้', items: r.predictions.map(p => ({set: 'phone', key: 'เลข' + p.key}))}

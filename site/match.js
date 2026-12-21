@@ -1,12 +1,13 @@
 // หน้าดูดวงคู่ (/match/): สองวันเกิด → HoraLib().relation (apiRelation ของ hora) + คำอ่านชุด compat-dm (ทั้งสองมุม) และ compat-zod
 // คำนวณในเบราว์เซอร์ทั้งหมด · จำเฉพาะดวง "คุณ" (ที่อยู่ร่วมกับหน้าแรก) และดวงอีกฝ่ายแยกไว้ในเบราว์เซอร์นี้เท่านั้น
 import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, meter, readPerson, fillPerson, wireNoTime} from './ui.js';
+import {stemIcon, stemTh, BRANCH_ICON, zhDom} from './zh.js';
 
 const form = document.getElementById('f');
 const out = document.getElementById('out');
 const me = storage(STORE), them = storage('hora_web:partner');
 const reader = makeReader('../');
-const BRANCH_ORDER = '子丑寅卯辰巳午未申酉戌亥';   // ลำดับของ key ชุด compat-zod (ตัวน้อยก่อน)
+const BRANCH_ORDER = '子丑寅卯辰巳午未申酉戌亥';   // ลำดับของ key ชุด compat-zod (ตัวน้อยก่อน) — key ภายใน ไม่แสดงบนหน้า
 
 const ELEM_REL = {
   same: 'ธาตุเดียวกัน — เข้าใจกันง่าย แต่ก็แข่งกันได้',
@@ -24,8 +25,8 @@ const YEAR_REL = {
 const SENT = {good: ['good', 'ดี'], bad: ['bad', 'ระวัง'], mixed: ['mixed', 'มีทั้งสองด้าน']};
 
 function side(label, x) {
-  return `<div class="side"><div class="plabel">${label}</div><div class="stem el-${ELEM_CLASS[x.elem]}">${esc(x.dayStem)}</div>` +
-    `<small>日主 ธาตุ${esc(x.elemTh)} · ปี${esc(x.animalTh)} <span class="zh">${esc(x.yearBranch)}</span></small></div>`;
+  return `<div class="side"><div class="plabel">${label}</div><div class="stem">${stemIcon(x.dayStem)}</div>` +
+    `<small><span class="el-${ELEM_CLASS[x.elem]}">ธาตุตัวเอง ${esc(stemTh(x.dayStem))}</span> · ปี${BRANCH_ICON[x.yearBranch]}${esc(x.animalTh)}</small></div>`;
 }
 
 function relationHtml(r) {
@@ -36,8 +37,8 @@ function relationHtml(r) {
 <div class="summary">
 <p class="score"><strong>คะแนนเทียบดวง ${esc(c.score)}/100</strong> · ${esc(c.level)}</p>
 ${meter(c.score, bg)}
-<p><strong>อีกฝ่ายเป็น ${esc(r.aViewsB.god)} ${esc(r.aViewsB.godTh)} ของคุณ</strong> — ${esc(r.aViewsB.meaning)}</p>
-<p><strong>คุณเป็น ${esc(r.bViewsA.god)} ${esc(r.bViewsA.godTh)} ของอีกฝ่าย</strong> — ${esc(r.bViewsA.meaning)}</p>
+<p><strong>อีกฝ่ายเป็น ${esc(r.aViewsB.godTh)} ของคุณ</strong> — ${esc(r.aViewsB.meaning)}</p>
+<p><strong>คุณเป็น ${esc(r.bViewsA.godTh)} ของอีกฝ่าย</strong> — ${esc(r.bViewsA.meaning)}</p>
 <p>${esc(ELEM_REL[r.element.type] || '')}</p>
 <p>ธาตุในดวง: ${esc(c.bIntoA)} · ${esc(c.aIntoB)}</p>
 <p class="${yr[0]}">${esc(yr[1])}${r.yearBranch.elemTh ? ' · ได้ธาตุ' + esc(r.yearBranch.elemTh) : ''}</p>
@@ -54,9 +55,9 @@ function timelineHtml(t) {
   const now = new Date().getFullYear();
   return `<section class="card timeline">
 <h2>แนวโน้มความสัมพันธ์ 10 ปี</h2>
-<p class="muted">คะแนนพื้นฐาน ${esc(t.base)} ปรับตามวัยจร (大運) และปีจร (流年) ของทั้งสองคนในแต่ละปี</p>
+<p class="muted">คะแนนพื้นฐาน ${esc(t.base)} ปรับตามวัยจรและปีจรของทั้งสองคนในแต่ละปี</p>
 <ol class="years">${t.years.map(y => `<li${y.year === now ? ' class="now"' : ''}>
-<div class="yhead"><b>${y.year + 543}</b> <span class="zh">${esc(y.annual)}</span> <span class="tag ${TREND_CLASS[y.trend]}">${esc(y.trendTh)}</span> <b class="yscore">${esc(y.score)}</b></div>
+<div class="yhead"><b>${y.year + 543}</b> <span class="ico" title="${esc(stemTh(y.annual[0]))}">${stemIcon(y.annual[0]) + BRANCH_ICON[y.annual[1]]}</span> <span class="tag ${TREND_CLASS[y.trend]}">${esc(y.trendTh)}</span> <b class="yscore">${esc(y.score)}</b></div>
 ${meter(y.score, y.score >= 60 ? 'bg-wood' : y.score >= 40 ? 'bg-earth' : 'bg-fire')}
 ${y.notes.length ? `<ul>${y.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 </li>`).join('')}</ol>
@@ -77,6 +78,7 @@ async function show(a, b) {
   const t = window.HoraLib().relationTimeline({...toPerson(a), name: 'คุณ'}, {...toPerson(b), name: 'อีกฝ่าย'}, {years: 10});
   out.innerHTML = relationHtml(r) + timelineHtml(t) + (a.notime || b.notime ? '<p class="muted">มีฝ่ายที่ไม่ทราบเวลาเกิด: ไม่นับเสายามของฝ่ายนั้น ผลเทียบดวงอาจคลาดเคลื่อน</p>' : '') +
     '<div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>';
+  zhDom(out);   // ผลจากตัวคำนวณ (ชื่อจุดกระทบ · เหตุผลรายปี) ที่มีอักษรจีน → สัญลักษณ์ + คำไทย
   document.getElementById('readings').innerHTML = await reader.groupsHtml([
     {title: 'จากมุมของคุณ', items: [{set: 'compat-dm', key: r.a.dayStem + '>' + r.b.dayStem}], open: true},
     {title: 'จากมุมของอีกฝ่าย', items: [{set: 'compat-dm', key: r.b.dayStem + '>' + r.a.dayStem}]},

@@ -2,6 +2,7 @@
 // root = ทางกลับไปรากเว็บจากหน้านั้น ('' = หน้าแรก · '../' = หน้าใต้โฟลเดอร์)
 import {escapeHtml as esc, renderMd} from './md.js';
 import {dataUrl} from './slug.js';
+import {zhHtml} from './zh.js';
 
 export {esc};
 export const ELEM_CLASS = {'木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water'};
@@ -39,7 +40,7 @@ export function makeReader(root = '') {
       if (!have.length) return '';
       return `<section class="group"><h2>${esc(g.title)}</h2>${have.map(x => card(x.map ? x.map(x.e) : x.e, g.open || have.length === 1, x.label)).join('')}</section>`;
     }).join('');
-    return (html || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
+    return zhHtml(html || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
       (missing ? `<p class="muted">อีก ${missing} หัวข้อกำลังจัดทำ</p>` : '');
   }
   return {load, card, groupsHtml};

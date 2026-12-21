@@ -14,13 +14,13 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 "Noto Sans Thai", system-ui, sans-serif; }
 a { color: var(--accent); }
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
-.zh, .stem, .branch, .hidden { font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; }
+
 .muted { color: var(--muted); }
 small { font-size: .82em; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 2; }
 .brand { font-weight: 700; text-decoration: none; color: var(--ink); }
-.brand span { font-family: "Noto Serif TC", serif; color: var(--accent); }
+.brand span { color: var(--accent); }
 .top nav a { margin-left: 16px; text-decoration: none; }
 
 .hero h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.3; margin: 28px 0 8px; }
@@ -143,3 +143,13 @@ table.pairs { min-width: 0; }
 .yhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .yscore { margin-left: auto; }
 .timeline .years ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .9rem; color: var(--muted); }
+
+/* สัญลักษณ์แทนอักษรจีน (ไอคอนธาตุ/นักษัตร) */
+.ico { font-size: 1.15em; line-height: 1.2; }
+.pillar .stem, .pillar .branch, .side .stem { font-family: inherit; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1.2; }
+.pillar small { display: block; }
+.hidden span { font-family: inherit; font-size: 1.1rem; }
+.chip .ico { font-size: 1.25rem; }
+.luck-strip .luck .ico { font-size: 1.3rem; }
+.grid th .ico { display: block; font-size: 1.2rem; }
+.brand span { font-family: inherit; }
