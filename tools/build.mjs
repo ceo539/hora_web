@@ -149,8 +149,9 @@ function homeBody(h, data, counts, totals) {
     ['slide-green', 'ดวงคู่', 'เข้ากันแค่ไหน ดูได้ใน 1 นาที', 'คะแนนความเข้ากัน และแนวโน้มความสัมพันธ์สิบปีข้างหน้า', 'match/', 'เทียบดวงคู่', '💞']
   ];
   const icons = [
-    ['☀️', 'ดวงรายวัน', 'line/', 'hot'], ['☯️', 'ดูดวงฟรี', '#chart'], ['💞', 'ดวงคู่', 'match/'], ['📱', 'เบอร์มงคล', 'phone/'],
-    ['🗓️', 'ดวงรายปี', SETS['flow-year'].dir + '/'], ['🍀', 'ธาตุเสริม', SETS.yongshen.dir + '/'], ['🎵', 'ธาตุชีวิต', SETS.nayin.dir + '/'], ['📚', 'คลังคำอ่าน', 'library/']
+    // ไอคอนเหรียญทอง (site/icons/*.webp) · ลอยมีเงา · ชี้/แตะแล้วขยับ
+    ['daily', 'ดวงรายวัน', 'line/', 'hot'], ['chart', 'ดูดวงฟรี', '#chart'], ['match', 'ดวงคู่', 'match/'], ['phone', 'เบอร์มงคล', 'phone/'],
+    ['year', 'ดวงรายปี', SETS['flow-year'].dir + '/'], ['useful', 'ธาตุเสริม', SETS.yongshen.dir + '/'], ['nayin', 'ธาตุชีวิต', SETS.nayin.dir + '/'], ['library', 'คลังคำอ่าน', 'library/']
   ];
   // จุดสร้างความเชื่อมั่น: ใช้ข้อเท็จจริงของเว็บเท่านั้น (ไม่มีรีวิว/ยอดผู้ใช้ที่แต่งขึ้น)
   const trust = [
@@ -186,7 +187,7 @@ ${lineHero()}
 <div id="out" aria-live="polite"></div>
 </section>
 <section class="card icons" aria-label="บริการทั้งหมด">
-<div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i aria-hidden="true">${i}</i>${t}</a>`).join('')}</div>
+<div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i class="coin" aria-hidden="true"><img src="icons/${i}.webp" alt="" width="80" height="80"></i>${t}</a>`).join('')}</div>
 </section>
 <section class="slider" aria-label="แนะนำบริการ">
 <div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
@@ -455,6 +456,8 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
   const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
   for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  fs.mkdirSync(path.join(out, 'icons'), {recursive: true});
+  for (const f of fs.readdirSync(path.join(ROOT, 'site', 'icons'))) fs.copyFileSync(path.join(ROOT, 'site', 'icons', f), path.join(out, 'icons', f));
   for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
