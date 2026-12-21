@@ -32,8 +32,9 @@ export const CONTACT = {
 };
 // เมนูหลัก: [key, ข้อความ, ที่อยู่ (สัมพัทธ์จากรากเว็บ)]
 const MENU = [
+  ['line', 'ดวงรายวัน', 'line/'],   // บริการหลัก → อันดับแรกเสมอ
   ['home', 'ดูดวงฟรี', ''], ['match', 'ดวงคู่', 'match/'], ['phone', 'เบอร์มงคล', 'phone/'],
-  ['line', 'ดวงรายวัน', 'line/'], ['library', 'คลังคำอ่าน', 'library/'],
+  ['library', 'คลังคำอ่าน', 'library/'],
   ['about', 'เกี่ยวกับเรา', 'about/'], ['contact', 'ติดต่อเรา', 'contact/']
 ];
 const lineButton = (text = 'เพิ่มเพื่อนไลน์ · ทดลองฟรี ' + PLAN.trialDays + ' วัน') => LINE_URL
@@ -150,8 +151,27 @@ function homeBody(h, data, counts, totals) {
     ['☀️', 'ดวงรายวัน', 'line/', 'hot'], ['☯️', 'ดูดวงฟรี', '#chart'], ['💞', 'ดวงคู่', 'match/'], ['📱', 'เบอร์มงคล', 'phone/'],
     ['🗓️', 'ดวงรายปี', SETS['flow-year'].dir + '/'], ['⚖️', 'ธาตุเสริม', SETS.yongshen.dir + '/'], ['🎵', 'ธาตุชีวิต', SETS.nayin.dir + '/'], ['📚', 'คลังคำอ่าน', 'library/']
   ];
+  // จุดสร้างความเชื่อมั่น: ใช้ข้อเท็จจริงของเว็บเท่านั้น (ไม่มีรีวิว/ยอดผู้ใช้ที่แต่งขึ้น)
+  const trust = [
+    ['📚', `${total.toLocaleString('en-US')} คำอ่าน`, `${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า`],
+    ['🧮', 'ตามตำราสี่เสาจีน', 'คำนวณละเอียดถึงยามเกิด'],
+    ['🔒', 'ไม่เก็บวันเกิดของคุณ', 'คำนวณในเครื่องของคุณเอง'],
+    ['🎁', `ทดลองฟรี ${PLAN.trialDays} วัน`, 'ยกเลิกได้ทุกเมื่อ']
+  ];
+  const steps = [
+    ['1', 'กรอกวันเวลาเกิด', 'วัน เดือน ปี และเวลาเกิด (ถ้าไม่ทราบเวลาก็ดูได้)'],
+    ['2', 'อ่านดวงสี่เสาของคุณ', 'ธาตุตัวเอง ธาตุเสริม ดาวพิเศษ ดวงรายปี ฟรีทั้งหมด'],
+    ['3', 'รับดวงรายวันทางไลน์', `ทุกเช้าจากดวงของคุณเอง ทดลองฟรี ${PLAN.trialDays} วัน`]
+  ];
+  const faq = [
+    ['ดวงที่นี่คำนวณอย่างไร', 'ตั้งดวงสี่เสา (ปี เดือน วัน ยาม) จากวันเวลาเกิด ตามปฏิทินสุริยคติจีนที่แบ่งปีเป็นยี่สิบสี่สารท แล้วอ่านธาตุ ดาว และวัยจรจากดวงนั้น ไม่ใช่ดวงเหมารวมตามปีนักษัตร'],
+    ['ข้อมูลวันเกิดของฉันปลอดภัยไหม', 'การดูดวงบนเว็บคำนวณในเบราว์เซอร์ของคุณทั้งหมด ไม่มีการส่งวันเกิดออกไปที่ไหน และไม่ต้องสมัครสมาชิก'],
+    ['ใครเป็นผู้เขียนคำอ่าน', 'คำอ่านเรียบเรียงด้วยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณได้ เป็นแนวโน้มเพื่อประกอบการตัดสินใจ ไม่ใช่คำทำนายที่แน่นอน'],
+    ['ดวงรายวันทางไลน์ต่างจากดวงทั่วไปอย่างไร', `คำนวณจากดวงสี่เสาของคุณเทียบกับธาตุของแต่ละวัน จึงเป็นของคุณคนเดียว ทดลองฟรี ${PLAN.trialDays} วัน จากนั้นเดือนละ ${PLAN.price} บาท ยกเลิกได้ทุกเมื่อ`]
+  ];
   return `
 ${lineHero()}
+<section class="trust" aria-label="ทำไมต้องซินแสจู">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</section>
 <section id="chart" class="card chart-card">
 <h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
 <p class="muted">กรอกวันเวลาเกิด ตั้งดวงทันที พร้อมคำอ่านเฉพาะดวงของคุณ ไม่ต้องสมัคร คำนวณในเครื่องของคุณ</p>
@@ -171,7 +191,7 @@ ${lineHero()}
 <div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
-<div class="h2row"><h2>📅 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
+<div class="h2row"><h2>🏮 ปฏิทินมงคลวันนี้</h2><small class="muted" id="today-date"></small></div>
 <div id="today-body"><p class="muted">กำลังคำนวณ…</p></div>
 </section>
 <section class="card">
@@ -179,22 +199,30 @@ ${lineHero()}
 <p class="muted">คำอ่านดวงจีน ${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านได้ฟรีทุกหน้า</p>
 ${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, totals, '')}
 </section>
+<section class="card how">
+<div class="h2row"><h2>ใช้งานง่าย 3 ขั้นตอน</h2></div>
+<ol class="how-steps">${steps.map(([n, t, d]) => `<li><i aria-hidden="true">${n}</i><b>${t}</b><small>${d}</small></li>`).join('')}</ol>
+</section>
+<section class="card faq">
+<div class="h2row"><h2>คำถามที่พบบ่อย</h2></div>
+${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+</section>
 <script src="engine/hora.js"></script>
 <script type="module" src="app.js"></script>`;
 }
 
 // ส่วนเด่นที่สุดของหน้าแรก: ดวงรายวันทางไลน์ (บริการหลักของซินแสจู)
 function lineHero() {
-  const perks = [['☀️', 'ดวงทุกเช้า', 'ส่งตรงทางไลน์'], ['🎨', 'สีและทิศมงคล', 'เฉพาะดวงคุณ'], ['⏰', 'ช่วงเวลาดี', 'นัดหมายเรื่องสำคัญ'], ['⚠️', 'เตือนวันชง', 'รู้ก่อน เลี่ยงได้']];
+  const perks = [['☀️', 'ดวงทุกเช้า', 'ส่งตรงทางไลน์'], ['🎨', 'สีและทิศมงคล', 'เฉพาะดวงคุณ'], ['⏰', 'ช่วงเวลาดี', 'นัดเรื่องสำคัญ'], ['⚠️', 'เตือนวันชง', 'รู้ก่อน เลี่ยงได้']];
   return `<section class="line-hero" aria-label="ดวงรายวันทางไลน์">
 <div class="lh-main">
 <p class="lh-badge">🎁 ทดลองฟรี ${PLAN.trialDays} วัน</p>
-<h2>ดวงรายวัน<br>ส่งตรงทางไลน์ทุกเช้า</h2>
+<h2>ดวงรายวัน<br><em>ส่งตรงทางไลน์ทุกเช้า</em></h2>
 <p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร คำนวณจากดวงสี่เสาของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
 <ul class="lh-perks">${perks.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
 <p class="lh-cta"><a class="button line big" href="line/">สมัครดวงรายวัน ฟรี ${PLAN.trialDays} วัน</a><span class="lh-price">จากนั้นเดือนละ ${PLAN.price} บาท · ยกเลิกได้</span></p>
 </div>
-<div class="chat lh-chat" aria-hidden="true">
+<div class="chat lh-chat" aria-hidden="true"><p class="lh-from">${LOGO('')}<b>ซินแสจู</b><small>ส่งทุกเช้า</small></p>
 <p class="bubble"><b>☀️ ดวงวันนี้ของคุณ</b><br>ธาตุของวันเสริมดวงคุณ เหมาะเริ่มงานใหม่และเจรจา<br>✅ ควรทำ: นัดคุยงาน<br>⚠️ ควรเลี่ยง: ใช้เงินก้อนใหญ่ช่วงบ่าย<br>🎨 สีมงคล: ฟ้า ดำ</p>
 <p class="muted"><small>ตัวอย่างข้อความ</small></p>
 </div>

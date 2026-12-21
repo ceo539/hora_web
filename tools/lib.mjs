@@ -37,7 +37,7 @@ export function browserBundle() {
 // ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) · label = สัญลักษณ์ของชุด (เว็บไม่แสดงอักษรจีน) ----------
 export const SETS = {
   'dm-season': {label: '🌗', labelTh: 'ธาตุตัวเอง × ฤดูเกิด'},
-  'day-pillar': {label: '📅', labelTh: 'เสาวันเกิด'},
+  'day-pillar': {label: '🏮', labelTh: 'เสาวันเกิด'},
   'dm': {label: '☯️', labelTh: 'ธาตุตัวเอง 10 แบบ'},
   'god-pos': {label: '🎭', labelTh: 'ดาว十神ในแต่ละเสา'},
   'yongshen': {label: '⚖️', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},

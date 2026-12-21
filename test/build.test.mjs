@@ -73,6 +73,7 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(home, /class="icon-grid"/);
   // ดวงรายวันทางไลน์ = บริการหลัก: เป็นส่วนแรกของหน้าแรก + ปุ่มบนแถบหัว + ปุ่มกลางแถบล่าง
   assert.match(home, /<main>\s*<section class="line-hero"/, 'ส่วนไลน์ต้องอยู่บนสุด');
+  assert.match(home, /<nav class="menu"[^>]*><a href="line\/"/, 'เมนูแรกต้องเป็นดวงรายวัน');
   // โลโก้ (เหรียญทอง + กองเหรียญ): หัวเว็บ · ไอคอนแท็บ · รูปตอนแชร์ลิงก์
   assert.match(home, /class="brand"[^>]*><img class="logo" src="logo.svg"/);
   assert.match(home, /rel="icon" type="image\/svg\+xml" href="logo.svg"/);
