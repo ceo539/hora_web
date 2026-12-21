@@ -272,7 +272,7 @@ footer > p { text-align: center; }
 
 /* ช่องตั้งดวง */
 .chart-card { margin-top: 14px; }
-.chart-card h1 { margin: 0; font-size: clamp(1.3rem, 3.5vw, 1.7rem); line-height: 1.35; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.chart-card :is(h1, h2) { margin: 0; font-size: clamp(1.3rem, 3.5vw, 1.7rem); line-height: 1.35; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .chart-card > p.muted { margin: 2px 0 12px; font-size: .92rem; }
 
 /* ไอคอนบริการ */
@@ -357,7 +357,7 @@ h2.sec small { font-family: inherit; font-weight: 400; font-size: .85rem; color:
 .line-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: center; margin: 0 0 18px; padding: 24px; border-radius: 20px; color: #fff;
   background: radial-gradient(circle at 85% 15%, rgba(255, 233, 176, .35), transparent 45%), linear-gradient(135deg, #4a2e10, #7a5218 50%, #b8892f);
   box-shadow: 0 10px 30px rgba(90, 60, 16, .28); border: 2px solid #e6c27a; }
-.line-hero h2 { margin: 6px 0 8px; font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.25; color: #fff7c8; }
+.line-hero :is(h1, h2) { margin: 6px 0 8px; font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.25; color: #fff7c8; }
 .lh-badge { display: inline-block; margin: 0; padding: 4px 12px; border-radius: 999px; background: #fff7c8; color: #7a4d0c; font-weight: 700; font-size: .92rem; }
 .lh-sub { margin: 0 0 12px; opacity: .95; }
 .lh-perks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -408,7 +408,7 @@ h2.sec small { font-family: inherit; font-weight: 400; font-size: .85rem; color:
 :root { --radius: 20px; --shadow: 0 10px 30px rgba(120, 90, 40, .09); --cream: #fffdf8; --cream-2: #f8eed8; --gold-soft: #f3e2b8; }
 main > section, main > .card { margin: 16px 0; }
 .card { background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); border-color: rgba(176, 132, 52, .22); }
-.h2row h2, .chart-card h1 { color: var(--ink); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+.h2row h2, .chart-card :is(h1, h2) { color: var(--ink); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
 .h2row { margin-bottom: 12px; }
 .h2row h2 { font-size: 1.22rem; font-weight: 800; }
 .h2row a { color: var(--gold-hi); font-weight: 700; text-decoration: none; }
@@ -416,8 +416,8 @@ main > section, main > .card { margin: 16px 0; }
 /* ภาพปก: ดวงรายวันทางไลน์ (ครีม + ทอง) */
 .line-hero { color: var(--ink); margin-top: 16px; border: 1px solid rgba(176, 132, 52, .35); border-radius: 24px; box-shadow: 0 14px 36px rgba(154, 109, 31, .16);
   background: radial-gradient(520px 260px at 92% 0%, rgba(243, 213, 139, .55), transparent 70%), linear-gradient(165deg, #fffbf2 0%, #f9efd9 55%, #f3e2b8 100%); }
-.line-hero h2 { color: var(--ink); font-weight: 800; }
-.line-hero h2 em { font-style: normal; color: var(--gold); }
+.line-hero :is(h1, h2) { color: var(--ink); font-weight: 800; }
+.line-hero :is(h1, h2) em { font-style: normal; color: var(--gold); }
 .lh-badge { background: var(--gold-grad); color: #fffaf0; box-shadow: 0 4px 12px rgba(154, 109, 31, .25); }
 .lh-sub { color: #6e5a40; opacity: 1; }
 .lh-perks i { background: #fff; border: 1px solid rgba(176, 132, 52, .35); box-shadow: 0 3px 8px rgba(154, 109, 31, .12); }
@@ -431,8 +431,8 @@ main > section, main > .card { margin: 16px 0; }
 .lh-from small { margin-left: auto; color: var(--muted); }
 
 /* ช่องตั้งดวง */
-.chart-card h1 { font-weight: 800; }
-.chart-card h1::after { content: ""; display: block; width: 56px; height: 3px; border-radius: 3px; margin-top: 8px; background: var(--gold-grad); }
+.chart-card :is(h1, h2) { font-weight: 800; }
+.chart-card :is(h1, h2)::after { content: ""; display: block; width: 56px; height: 3px; border-radius: 3px; margin-top: 8px; background: var(--gold-grad); }
 .chart-card > p.muted { margin: 10px 0 16px; }
 form > label { color: #5a4630; }
 input, select { min-height: 46px; border-radius: 12px; background: #fff; border-color: rgba(176, 132, 52, .3); }
@@ -489,19 +489,19 @@ footer { max-width: var(--wrap); padding: 20px; }
 @media (min-width: 1000px) {
   html { font-size: 18.5px; }
   .line-hero { padding: 40px 44px; gap: 40px; }
-  .line-hero h2 { font-size: 2.9rem; }
+  .line-hero :is(h1, h2) { font-size: 2.9rem; }
   .lh-sub { font-size: 1.08rem; max-width: 34em; }
   .lh-perks i { flex-basis: 46px; height: 46px; font-size: 1.4rem; }
   .lh-chat { padding: 18px 20px; }
   .card { padding: 28px 32px; }
-  .chart-card h1 { font-size: 2rem; }
+  .chart-card :is(h1, h2) { font-size: 2rem; }
   .h2row h2 { font-size: 1.5rem; }
   .icon-grid i { width: 80px; height: 80px; font-size: 2.3rem; }
   .slide { min-height: 220px; padding: 32px 40px; }
   .slide b { font-size: 2.2rem; }
   .slide-ico { font-size: 6.5rem; right: 48px; }
 }
-@media (max-width: 999px) { .line-hero h2 { font-size: 2rem; } }
+@media (max-width: 999px) { .line-hero :is(h1, h2) { font-size: 2rem; } }
 
 /* แถบความน่าเชื่อถือ (ข้อเท็จจริงของเว็บ) */
 .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
@@ -530,7 +530,7 @@ footer { max-width: var(--wrap); padding: 20px; }
 .faq summary::after { content: "+"; position: absolute; right: 4px; top: 10px; font-size: 1.4rem; color: var(--gold); }
 .faq details[open] summary::after { content: "−"; }
 .faq details p { margin: 0 0 14px; color: #5a4630; }
-@media (max-width: 560px) { .line-hero h2 { font-size: 1.6rem; } .lh-perks { gap: 8px; } .lh-perks i { flex-basis: 34px; height: 34px; font-size: 1.05rem; } .lh-perks b { font-size: .95rem; } }
+@media (max-width: 560px) { .line-hero :is(h1, h2) { font-size: 1.6rem; } .lh-perks { gap: 8px; } .lh-perks i { flex-basis: 34px; height: 34px; font-size: 1.05rem; } .lh-perks b { font-size: .95rem; } }
 .trust i { width: 48px; flex: 0 0 auto; }
 
 /* ==========================================================================
@@ -575,8 +575,8 @@ button:hover, .button:hover { background-position: 100% 0; filter: none; }
 .kicker { margin: 0 0 6px; font-size: .8rem; font-weight: 400; letter-spacing: .18em; color: var(--gold); }
 .card > .kicker + .h2row, .card > .kicker + h1 { margin-top: 0; }
 .h2row { align-items: flex-end; }
-.h2row h2, .chart-card h1 { font-weight: 400; color: var(--ink); line-height: 1.35; }
-.h2row h2::after, .chart-card h1::after { content: ""; display: block; width: 64px; height: 2px; margin-top: 12px; background: var(--metal); border-radius: 0; }
+.h2row h2, .chart-card :is(h1, h2) { font-weight: 400; color: var(--ink); line-height: 1.35; }
+.h2row h2::after, .chart-card :is(h1, h2)::after { content: ""; display: block; width: 64px; height: 2px; margin-top: 12px; background: var(--metal); border-radius: 0; }
 .h2row a { color: var(--gold-hi); font-weight: 500; }
 
 /* การ์ด: ขาว มุมเล็ก เงาบาง */
@@ -587,8 +587,8 @@ button:hover, .button:hover { background-position: 100% 0; filter: none; }
 .line-hero { border-radius: var(--radius); border: 1px solid rgba(160, 128, 72, .22); border-left: 5px solid transparent; box-shadow: var(--shadow);
   background: linear-gradient(#fff, #fff) padding-box, var(--metal) border-box;
   background: linear-gradient(120deg, #ffffff 0%, #fbf7ef 60%, #f3ecdf 100%) padding-box, var(--metal) border-box; }
-.line-hero h2 { font-weight: 400; color: var(--ink); }
-.line-hero h2 em { font-weight: 500; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.line-hero :is(h1, h2) { font-weight: 400; color: var(--ink); }
+.line-hero :is(h1, h2) em { font-weight: 500; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lh-badge { border-radius: 4px; background: var(--espresso); color: #e9d3a1; font-weight: 400; letter-spacing: .08em; box-shadow: none; }
 .lh-perks i { border-radius: 50%; background: #fff; border: 1px solid var(--line); box-shadow: none; }
 .lh-perks b { font-weight: 500; }
@@ -714,3 +714,24 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 @media (prefers-reduced-motion: reduce) { .icon-grid a:hover i.coin img, .icon-grid a:active i.coin img { animation: none; transform: translateY(-10px); } }
 .icon-grid a:hover i.coin, .icon-grid a:focus-visible i.coin, .icon-grid a:active i.coin { box-shadow: none; background: none; }
 .icon-grid a { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- ภาพปก (สไลด์ 3 ภาพบนสุดของหน้าแรก) ---------- */
+.slider.cover { margin: 14px 0 16px; }
+.cover .slides { border-radius: var(--radius); box-shadow: 0 14px 34px rgba(42, 34, 27, .22); border: 0; }
+.cover-slide { flex: 0 0 100%; scroll-snap-align: start; display: block; aspect-ratio: 1600 / 893; background: #2a221b; }
+.cover-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover-slide:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.cover .dots { position: static; justify-content: center; margin-top: 10px; }
+@media (max-width: 600px) { .slider.cover { margin: 10px -6px 14px; } .cover .slides { border-radius: 12px; } }
+/* ภาพปกพอดีจอ: ไม่สูงเกินจอ (เห็นส่วนถัดไปโผล่ใต้ภาพ) · จอคอมกว้างไม่เกิน 960px อยู่กลาง */
+.slider.cover { max-width: min(100%, 960px, calc((100svh - 230px) * 1.79)); margin-left: auto; margin-right: auto; }
+@media (max-width: 600px) { .slider.cover { max-width: none; } }
+
+/* ---------- หน้าดูดวงตามเรื่อง ---------- */
+#out { scroll-margin-top: 96px; }
+.topic-hi { margin: 18px 0 6px; }
+.topic-more { margin-top: 16px; }
+.chips a { display: inline-block; padding: 8px 14px; border: 1px solid rgba(176, 138, 74, .45); background: #fff; color: var(--ink); text-decoration: none; }
+.chips a:hover, .chips a:focus-visible { background: var(--metal); }
+/* คำแปลศัพท์ดวงจีนในคำอ่าน (site/md.js gloss) */
+.gloss { font-weight: 400; font-size: .88em; color: #8a6d3b; white-space: nowrap; }

@@ -12,8 +12,9 @@ import {FOREIGN, thaiOnly, foreignBits} from '../tools/thai.mjs';
 test('thaiOnly: ตัดวงเล็บอังกฤษที่ซ้ำความ · แทนคำที่พบบ่อย · อักษรจีนเป็นสัญลักษณ์', () => {
   assert.equal(thaiOnly('ระวังภาวะหมดไฟ (Burnout) และคิดมาก (Over-thinking, Stress)'), 'ระวังภาวะหมดไฟ และคิดมาก');
   assert.equal(thaiOnly('เกิด Burnout (ภาวะหมดไฟ) ได้'), 'เกิด ภาวะหมดไฟ ได้');
-  assert.equal(thaiOnly('ในทางโหราศาสตร์ BaZi เมื่อ日主 甲 (ไม้+) ออกจาก Comfort Zone'), 'ในทางโหราศาสตร์ปาจื้อ เมื่อธาตุตัวเอง 🌳ไม้หยาง ออกจาก พื้นที่ปลอดภัยของตัวเอง');
+  assert.equal(thaiOnly('ในทางโหราศาสตร์ BaZi เมื่อ日主 甲 (ไม้+) ออกจาก Comfort Zone'), 'ในทางโหราศาสตร์จีน เมื่อธาตุตัวเอง 🌳ไม้หยาง ออกจาก พื้นที่ปลอดภัยของตัวเอง');
   assert.equal(thaiOnly('ไฟ $\\rightarrow$ ดิน'), 'ไฟ → ดิน');
+  assert.equal(thaiOnly('ดวงจีนสี่เสา (ปาจื้อ) ตามหลักวิชา ปาจื้อ'), 'ดวงจีนสี่เสา ตามหลักวิชาดวงจีนสี่เสา', 'ไม่ใช้คำว่า ปาจื้อ');
   assert.deepEqual(foreignBits(thaiOnly('คำแปลก xyz ตรงนี้')), ['คำแปลก xyz ตรงนี้']);
 });
 

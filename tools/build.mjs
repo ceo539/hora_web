@@ -20,7 +20,7 @@ import {ROOT, SETS, SET_ORDER, loadHora, readContent, browserBundle, slugOf, pag
 import {escapeHtml as esc, renderMd, plainSummary} from '../site/md.js';
 import {zhHtml, stemIcon, stemTh, BRANCH_ICON} from '../site/zh.js';
 
-export const SITE_NAME = 'ซินแสจู — ดูดวงจีนปาจื้อ';
+export const SITE_NAME = 'ซินแสจู — ดูดวงจีนสี่เสา';
 // บริการดวงรายวันทางไลน์: ลิงก์เพิ่มเพื่อนของบัญชีไลน์ทางการ (เช่น https://lin.ee/xxxx) · ว่าง = ปุ่มขึ้น "เปิดรับสมาชิกเร็ว ๆ นี้"
 export const LINE_URL = process.env.LINE_URL || '';
 export const PLAN = {trialDays: 45, price: 49};
@@ -48,7 +48,7 @@ const promo = up => `<section class="card promo">
 <div class="promo-price"><p><b>ทดลองฟรี ${PLAN.trialDays} วัน</b><br><small>จากนั้นเดือนละ ${PLAN.price} บาท</small></p>
 <a class="button line" href="${up}line/">สมัครดวงรายวัน</a></div>
 </section>`;
-const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
+const DISCLAIMER = 'คำอ่านในเว็บนี้เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 let SITE_URL = '';   // ตั้งใน build() · ใช้ทำที่อยู่เต็มของรูปตอนแชร์ลิงก์
 const LOGO = up => `<img class="logo" src="${up}logo.webp" alt="" width="56" height="56">`;
@@ -88,11 +88,11 @@ ${here === 'line' ? '' : `<a class="top-line" href="${up}line/">☀️ ดวง
 ${body}
 </main>
 <footer><div class="foot">
-<div><p class="foot-brand">${LOGO(up)}<img class="word" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="145" height="80"></p><p>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
+<div><p class="foot-brand">${LOGO(up)}<img class="word" src="${up}logo-word.webp" alt="ซินแสจู ดูดวงศาสตร์จีน ดูรายวัน" width="145" height="80"></p><p>ดูดวงจีนสี่เสาฟรี และดวงรายวันส่งตรงทางไลน์ ช่วยวางแผนชีวิตในแต่ละวัน</p></div>
 <div><p class="foot-h">ดูดวง</p><a href="${up}">ดูดวงฟรี</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์มงคล</a><a href="${up}library/">คลังคำอ่าน</a></div>
 <div><p class="foot-h">ซินแสจู</p><a href="${up}line/">ดวงรายวันทางไลน์</a><a href="${up}about/">เกี่ยวกับเรา</a><a href="${up}contact/">ติดต่อเรา</a></div>
 </div>
-<p class="muted">${esc(DISCLAIMER)}</p><p class="muted">คำนวณดวงในเครื่องของคุณ ไม่ส่งข้อมูลวันเกิดออกไปที่ไหน</p></footer>
+<p class="muted">${esc(DISCLAIMER)}</p></footer>
 ${here === 'line' ? '' : `<a class="fab-line" href="${up}line/"><i aria-hidden="true">☀️</i><span>ดวงรายวันทางไลน์<small>ทดลองฟรี ${PLAN.trialDays} วัน</small></span></a>`}
 <nav class="tabbar" aria-label="เมนูลัด"><a class="dark" href="${up}#chart"><i aria-hidden="true">☯️</i>ดูดวงฟรี</a>${here === 'line' ? `<a class="mid on" aria-current="page" href="${up}line/"><i aria-hidden="true">☀️</i>สมัครดวงรายวัน</a>` : `<a class="mid" href="${up}line/"><i aria-hidden="true">☀️</i>ดวงรายวันทางไลน์</a>`}</nav>
 </body>
@@ -155,9 +155,9 @@ function homeBody(h, data, counts, totals) {
   ];
   // จุดสร้างความเชื่อมั่น: ใช้ข้อเท็จจริงของเว็บเท่านั้น (ไม่มีรีวิว/ยอดผู้ใช้ที่แต่งขึ้น)
   const trust = [
-    ['📚', `${total.toLocaleString('en-US')} คำอ่าน`, `${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า`],
-    ['🧮', 'ตามตำราสี่เสาจีน', 'คำนวณละเอียดถึงยามเกิด'],
-    ['🔒', 'ไม่เก็บวันเกิดของคุณ', 'คำนวณในเครื่องของคุณเอง'],
+    ['📚', 'คลังความรู้ดวงจีน', `ครบ ${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า`],
+    ['🏮', 'ศาสตร์ดวงจีนแท้', 'อ่านง่าย ใช้ได้จริงทุกวัน'],
+    ['🎯', 'เฉพาะดวงของคุณ', 'คำอ่านเลือกตามดวงจริง ไม่เหมารวม'],
     ['🎁', `ทดลองฟรี ${PLAN.trialDays} วัน`, 'ยกเลิกได้ทุกเมื่อ']
   ];
   const steps = [
@@ -166,32 +166,38 @@ function homeBody(h, data, counts, totals) {
     ['3', 'รับดวงรายวันทางไลน์', `ทุกเช้าจากดวงของคุณเอง ทดลองฟรี ${PLAN.trialDays} วัน`]
   ];
   const faq = [
-    ['ดวงที่นี่คำนวณอย่างไร', 'ตั้งดวงสี่เสา (ปี เดือน วัน ยาม) จากวันเวลาเกิด ตามปฏิทินสุริยคติจีนที่แบ่งปีเป็นยี่สิบสี่สารท แล้วอ่านธาตุ ดาว และวัยจรจากดวงนั้น ไม่ใช่ดวงเหมารวมตามปีนักษัตร'],
-    ['ข้อมูลวันเกิดของฉันปลอดภัยไหม', 'การดูดวงบนเว็บคำนวณในเบราว์เซอร์ของคุณทั้งหมด ไม่มีการส่งวันเกิดออกไปที่ไหน และไม่ต้องสมัครสมาชิก'],
-    ['ใครเป็นผู้เขียนคำอ่าน', 'คำอ่านเรียบเรียงด้วยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณได้ เป็นแนวโน้มเพื่อประกอบการตัดสินใจ ไม่ใช่คำทำนายที่แน่นอน'],
-    ['ดวงรายวันทางไลน์ต่างจากดวงทั่วไปอย่างไร', `คำนวณจากดวงสี่เสาของคุณเทียบกับธาตุของแต่ละวัน จึงเป็นของคุณคนเดียว ทดลองฟรี ${PLAN.trialDays} วัน จากนั้นเดือนละ ${PLAN.price} บาท ยกเลิกได้ทุกเมื่อ`]
+    ['ดูดวงคู่และเบอร์มงคลได้ไหม', 'ได้ เลือกเมนูดวงคู่เพื่อดูความเข้ากันของสองคน หรือเมนูเบอร์มงคลเพื่อดูความหมายของเบอร์โทรเทียบกับดวงของคุณ ใช้ได้ฟรีทุกเมนู'],
+    ['ไม่ทราบเวลาเกิด ดูดวงได้ไหม', 'ได้ ติ๊กช่อง "ไม่ทราบ" ที่เวลาเกิด แล้วกดดูดวงได้ทันที ถ้าทราบเวลาเกิดภายหลัง กรอกใหม่ได้ทุกเมื่อ'],
+    ['ดูดวงบนเว็บเสียค่าใช้จ่ายไหม', `ไม่เสีย ดูดวงสี่เสา ดวงคู่ เบอร์มงคล และคลังคำอ่านได้ฟรีทุกหน้า ไม่ต้องสมัคร มีค่าบริการเฉพาะดวงรายวันทางไลน์ หลังทดลองฟรี ${PLAN.trialDays} วัน`],
+    ['ดวงรายวันทางไลน์ต่างจากดวงทั่วไปอย่างไร', `ดวงรายวันของซินแสจูดูจากดวงของคุณเอง จึงเป็นของคุณคนเดียว ไม่ใช่ดวงเหมารวมตามปีเกิด ทดลองฟรี ${PLAN.trialDays} วัน จากนั้นเดือนละ ${PLAN.price} บาท ยกเลิกได้ทุกเมื่อ`]
+  ];
+  // ภาพปก 3 ภาพ (site/cover/*.webp) · ไลน์มาก่อนเสมอ
+  const covers = [
+    ['line', 'line/', 'ดูดวงรายวันฟรี 45 วัน ผ่านไลน์ ครบ 45 วัน เพียงเดือนละ 49 บาท สมัครเลย'],
+    ['chart', '#chart', 'รู้ชะตาล่วงหน้า วางแผนชีวิตได้ง่าย ศาสตร์จีนแม่นยำ เช็กดวงเลย'],
+    ['phone', 'phone/', 'เบอร์มงคล เสริมดวงการงาน การเงิน และความรัก']
   ];
   return `
+<section class="slider cover" aria-label="ภาพปก" aria-roledescription="สไลด์">
+<div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img src="cover/${k}.webp" srcset="cover/${k}-s.webp 800w, cover/${k}.webp 1600w" sizes="(min-width: 1100px) 1080px, 100vw" width="1600" height="893" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
+<div class="dots">${covers.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+</section>
 ${lineHero()}
 <section class="trust-band" aria-label="ทำไมต้องซินแสจู"><p class="kicker">มาตรฐานของเรา</p><h2>ดวงของคุณ<br>คำนวณจริง ไม่เหมารวม</h2><div class="trust">${trust.map(([i, t, d]) => `<p><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></p>`).join('')}</div></section>
 <section id="chart" class="card chart-card">
 <p class="kicker">ดูดวงฟรี · ไม่ต้องสมัคร</p>
-<h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
-<p class="muted">กรอกวันเวลาเกิด ตั้งดวงทันที พร้อมคำอ่านเฉพาะดวงของคุณ ไม่ต้องสมัคร คำนวณในเครื่องของคุณ</p>
-<form id="f" autocomplete="off">
-<label>วันเกิด <input type="date" name="date" required min="1900-01-01" max="2100-12-31"></label>
-<label><span class="lab">เวลาเกิด <small class="inline"><input type="checkbox" name="notime" aria-label="ไม่ทราบเวลาเกิด"> ไม่ทราบ</small></span><input type="time" name="time"></label>
-<label>เพศ <select name="gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
-<button type="submit">ดูดวงฟรี</button>
-</form>
+<h2>ดูดวงวันเดือนปีเกิด ฟรี</h2>
+<p class="muted">กรอกชื่อ วันเกิด และเวลาเกิด รู้ตัวตน ความรัก การงาน การเงิน และสุขภาพของคุณทันที ไม่ต้องสมัคร</p>
+${birthForm({topic: 'all', button: 'ดูดวงฟรี'})}
 <div id="out" aria-live="polite"></div>
 </section>
+<section class="card"><p class="kicker">ดูดวงตามเรื่อง</p><h2>อยากรู้เรื่องไหน เลือกได้เลย</h2>${topicChips('')}</section>
 <section class="card icons" aria-label="บริการทั้งหมด">
 <div class="icon-grid">${icons.map(([i, t, u, c]) => `<a href="${u}"${c ? ` class="${c}"` : ''}><i class="coin" aria-hidden="true"><img src="icons/${i}.webp" alt="" width="80" height="80"></i>${t}</a>`).join('')}</div>
 </section>
 <section class="slider" aria-label="แนะนำบริการ">
-<div class="slides" id="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
-<div class="dots" id="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+<div class="slides">${slides.map(([c, k, t, d, u, b, i]) => `<a class="slide ${c}" href="${u}"><span class="slide-ico" aria-hidden="true">${i}</span><span class="kicker">${k}</span><b>${esc(t)}</b><span>${esc(d)}</span><span class="btn-s">${b} ›</span></a>`).join('')}</div>
+<div class="dots">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section id="today" class="card today">
 <p class="kicker">ปฏิทิน · อัปเดตทุกวัน</p>
@@ -201,7 +207,7 @@ ${lineHero()}
 <section class="card">
 <p class="kicker">คลังคำอ่าน · อ่านฟรีทุกหน้า</p>
 <div class="h2row"><h2>ความรู้ดวงจีน ครบทุกหมวด</h2><a href="library/">ดูทั้งหมด ›</a></div>
-<p class="muted">คำอ่านดวงจีน ${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านได้ฟรีทุกหน้า</p>
+<p class="muted">คำอ่านดวงจีนครบ ${SET_ORDER.length} หมวด อ่านได้ฟรีทุกหน้า</p>
 ${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, totals, '')}
 </section>
 <section class="card how">
@@ -215,7 +221,8 @@ ${libraryRows(['day-pillar', 'dm-season', 'flow-year', 'shensha'], counts, total
 ${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 </section>
 <script src="engine/hora.js"></script>
-<script type="module" src="app.js"></script>`;
+<script type="module" src="app.js"></script>
+<script type="module" src="topic.js"></script>`;
 }
 
 // ส่วนเด่นที่สุดของหน้าแรก: ดวงรายวันทางไลน์ (บริการหลักของซินแสจู)
@@ -224,8 +231,8 @@ function lineHero() {
   return `<section class="line-hero" aria-label="ดวงรายวันทางไลน์">
 <div class="lh-main">
 <p class="lh-badge">🎁 ทดลองฟรี ${PLAN.trialDays} วัน</p>
-<h2>ดวงรายวัน<br><em>ส่งตรงทางไลน์ทุกเช้า</em></h2>
-<p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร คำนวณจากดวงสี่เสาของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
+<h1>ดูดวงรายวัน รู้ล่วงหน้า<br><em>ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน</em></h1>
+<p class="lh-sub">รู้ก่อนออกจากบ้าน วันนี้ควรทำอะไร ควรเลี่ยงอะไร เฉพาะดวงของคุณเอง ไม่ใช่ดวงเหมารวมตามปีเกิด</p>
 <ul class="lh-perks">${perks.map(([i, t, d]) => `<li><i aria-hidden="true">${i}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
 <p class="lh-cta"><a class="button line big" href="line/">สมัครดวงรายวัน ฟรี ${PLAN.trialDays} วัน</a><span class="lh-price">จากนั้นเดือนละ ${PLAN.price} บาท · ยกเลิกได้</span></p>
 </div>
@@ -242,15 +249,15 @@ function libraryRows(keys, counts, totals, up) {
 }
 
 // หน้าคลังคำอ่าน: เครื่องมือ + ทุกหมวดเป็นแถว + ตารางลัดสองชุดหลัก
-const LIBRARY_PAGE = {title: 'คลังคำอ่านดวงจีน', desc: 'คลังคำอ่านดวงจีนสี่เสา (ปาจื้อ) ฟรี แยกหมวด: เสาวันเกิด ธาตุตัวเอง สิบเทพ ธาตุเสริม ดาวพิเศษ วัยจร ดวงปีจร ความเข้ากัน และคู่เลขเบอร์โทร'};
+const LIBRARY_PAGE = {title: 'คลังคำอ่านดวงจีน', desc: 'คลังคำอ่านดวงจีนสี่เสา ฟรี แยกหมวด: เสาวันเกิด ธาตุตัวเอง สิบเทพ ธาตุเสริม ดาวพิเศษ วัยจร ดวงปีจร ความเข้ากัน และคู่เลขเบอร์โทร'};
 function libraryBody(h, data, counts, totals) {
   const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
   const tools = [['☯️', 'ดูดวงฟรี สี่เสา', 'ตั้งดวงจากวันเวลาเกิด พร้อมคำอ่านเฉพาะดวง', '../#chart'], ['💞', 'ดวงคู่', 'คะแนนเข้ากัน และแนวโน้มความสัมพันธ์สิบปี', '../match/'],
     ['📱', 'เบอร์มงคล', 'คู่เลขในเบอร์ และธาตุของเบอร์เทียบดวงคุณ', '../phone/'], ['☀️', 'ดวงรายวันทางไลน์', 'ดวงทุกเช้าจากดวงของคุณ ทดลองฟรี ' + PLAN.trialDays + ' วัน', '../line/']];
   return `
 <nav class="crumbs"><a href="../">หน้าแรก</a></nav>
-<section class="hero"><p class="kicker">คลังคำอ่าน</p><h1>${esc(LIBRARY_PAGE.title)}</h1><p>${total.toLocaleString('en-US')} หัวข้อ ${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า หรือตั้งดวงที่หน้าแรกเพื่อให้ระบบเลือกคำอ่านที่ตรงกับดวงคุณ</p></section>
-<div class="stats"><div><small>คำอ่าน</small><b>${total.toLocaleString('en-US')}</b></div><div><small>หมวด</small><b>${SET_ORDER.length}</b></div><div><small>เครื่องมือ</small><b>${tools.length}</b></div></div>
+<section class="hero"><p class="kicker">คลังคำอ่าน</p><h1>${esc(LIBRARY_PAGE.title)}</h1><p>ความรู้ดวงจีนครบ ${SET_ORDER.length} หมวด อ่านฟรีทุกหน้า หรือตั้งดวงที่หน้าแรกเพื่อให้ระบบเลือกคำอ่านที่ตรงกับดวงคุณ</p></section>
+<div class="stats"><div><small>หมวด</small><b>${SET_ORDER.length}</b></div><div><small>เครื่องมือ</small><b>${tools.length}</b></div></div>
 <h2 class="sec">เครื่องมือดูดวง <small>คำนวณทันที</small></h2>
 <ul class="rows card">${tools.map(([i, t, d, u]) => `<li><a href="${u}"><i aria-hidden="true">${i}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></a></li>`).join('')}</ul>
 <h2 class="sec">หมวดคำอ่าน <small>${SET_ORDER.length} หมวด</small></h2>
@@ -262,6 +269,50 @@ ${dmGrid(h, data['dm-season'], '../')}</section>
 <section class="card">${pillarGrid(h, data['day-pillar'], '../')}</section>`;
 }
 
+// ---------- ฟอร์มดูดวง: ชื่อ นามสกุล วันเกิด เวลาเกิด เพศ (ใช้ทั้งหน้าแรกและหน้าดูดวงตามเรื่อง) ----------
+const birthForm = ({topic, root = '', year = '', here = '', button}) => `<form id="f" class="birth" data-topic="${topic}" data-root="${root}"${year ? ` data-year="${year}"` : ''} data-here="${here}" autocomplete="off">
+<label>ชื่อ <input name="name" required maxlength="40" autocomplete="given-name"></label>
+<label>นามสกุล <input name="surname" maxlength="40" autocomplete="family-name"></label>
+<label>วันเกิด <input type="date" name="date" required min="1900-01-01" max="2100-12-31"></label>
+<label><span class="lab">เวลาเกิด <small class="inline"><input type="checkbox" name="notime" aria-label="ไม่ทราบเวลาเกิด"> ไม่ทราบ</small></span><input type="time" name="time"></label>
+<label>เพศ <select name="gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></label>
+<button type="submit">${button}</button>
+</form>`;
+
+// ปีที่หน้าเรื่องใช้อ่าน "ดวงปีนี้" (ตรงกับ topicYear ใน site/topic.js) · ตั้งตอน build
+const TOPIC_YEAR = (d => d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear())(new Date());
+const BE = y => y + 543;
+// หน้าดูดวงตามเรื่อง: ตั้งตามคำที่คนค้นใน Google มาก (ไม่บอกศาสตร์/วิธีคำนวณ · ไม่มีดวงรายวัน)
+export const TOPIC_PAGES = {
+  love: {h1: 'ดูดวงความรัก ตามวันเดือนปีเกิด', title: 'ดูดวงความรัก เนื้อคู่ ตามวันเดือนปีเกิด ฟรี', button: 'ดูดวงความรัก',
+    intro: y => `กรอกชื่อ วันเกิด และเวลาเกิด รู้นิสัยความรักของคุณ คู่ครองแบบไหนที่เหมาะ และความรักปี ${BE(y)} ฟรี ไม่ต้องสมัคร`},
+  career: {h1: 'ดูดวงการงาน ตามวันเดือนปีเกิด', title: y => `ดูดวงการงาน ${BE(y)} ตามวันเดือนปีเกิด ฟรี`, button: 'ดูดวงการงาน',
+    intro: y => `รู้ว่างานแบบไหนเหมาะกับคุณ จุดเด่นด้านการทำงาน และการงานปี ${BE(y)} เฉพาะดวงของคุณ ฟรี ไม่ต้องสมัคร`},
+  money: {h1: 'ดูดวงการเงิน โชคลาภ', title: 'ดูดวงการเงิน โชคลาภ ตามวันเดือนปีเกิด ฟรี', button: 'ดูดวงการเงิน',
+    intro: y => `รู้นิสัยการเงินของคุณ การเงินและโชคลาภปี ${BE(y)} พร้อมสี ทิศ และเลขเสริมดวง ฟรี ไม่ต้องสมัคร`},
+  health: {h1: 'ดูดวงสุขภาพ ตามวันเดือนปีเกิด', title: 'ดูดวงสุขภาพ ตามวันเดือนปีเกิด ฟรี', button: 'ดูดวงสุขภาพ',
+    intro: y => `รู้ว่าดวงของคุณควรดูแลสุขภาพเรื่องไหนเป็นพิเศษ และสุขภาพปี ${BE(y)} ฟรี ไม่ต้องสมัคร`},
+  'year-2570': {topic: 'year', year: 2027, h1: 'ดูดวงปี 2570 ตามวันเดือนปีเกิด', title: 'ดูดวงปี 2570 ตามวันเดือนปีเกิด ฟรี ดวงปีหน้า', button: 'ดูดวงปี 2570',
+    intro: () => 'ดวงปี 2570 เฉพาะคุณ ทั้งภาพรวม การงาน การเงิน ความรัก สุขภาพ และคำแนะนำตลอดปี กรอกชื่อ วันเกิด และเวลาเกิด ดูได้ฟรี ไม่ต้องสมัคร'}
+};
+const TOPIC_CHIPS = [['love/', '💗 ดูดวงความรัก'], ['career/', '💼 ดูดวงการงาน'], ['money/', '💰 ดูดวงการเงิน'], ['health/', '🩺 ดูดวงสุขภาพ'], ['year-2570/', '🗓️ ดูดวงปี 2570'], ['match/', '💞 ดูดวงคู่ สมพงษ์']];
+const topicChips = (up, skip = '') => `<p class="chips">${TOPIC_CHIPS.filter(([u]) => u !== skip + '/').map(([u, t]) => `<a href="${up}${u}">${t}</a>`).join('')}</p>`;
+
+function topicBody(dir, t) {
+  const y = t.year || TOPIC_YEAR;
+  return `
+<nav class="crumbs"><a href="../">หน้าแรก</a></nav>
+<section class="hero"><h1>${esc(t.h1)}</h1><p>${esc(t.intro(y))}</p></section>
+<section class="card chart-card">
+${birthForm({topic: t.topic || dir, root: '../', year: y, here: dir, button: t.button})}
+<div id="out" aria-live="polite"></div>
+</section>
+<section class="card"><h2>ดูดวงเรื่องอื่น ฟรี</h2>${topicChips('../', dir)}</section>
+${promo('../')}
+<script src="../engine/hora.js"></script>
+<script type="module" src="../topic.js"></script>`;
+}
+
 // ---------- เครื่องมือ (คำนวณในเบราว์เซอร์) ----------
 const personFields = (p, who) => `<fieldset><legend>${who}</legend>
 <label>วันเกิด <input type="date" name="${p}date" required min="1900-01-01" max="2100-12-31"></label>
@@ -271,15 +322,15 @@ const personFields = (p, who) => `<fieldset><legend>${who}</legend>
 
 export const TOOLS = {
   match: {
-    title: 'ดูดวงคู่ เทียบดวงจีน 八字 สองคน', script: 'match.js',
-    desc: 'เทียบดวงจีนสี่เสาของสองคน: คะแนนเข้ากัน อีกฝ่ายเป็น十神อะไรของเรา ธาตุ日主เสริมหรือข่มกัน ปีนักษัตรชงหรือฮะ พร้อมคำอ่านความเข้ากัน',
-    intro: 'กรอกวันเกิดของคุณกับคนใกล้ชิด (คู่รัก หุ้นส่วน เพื่อน) ระบบจะเทียบดวงทั้งสี่เสา แล้วเปิดคำอ่านความเข้ากันของ日主ทั้งสองมุมและปีนักษัตร',
+    title: 'ดูดวงคู่ สมพงษ์ ตามวันเดือนปีเกิด ฟรี', script: 'match.js',
+    desc: 'ดูดวงคู่รัก ดวงสมพงษ์ ตามวันเดือนปีเกิด ฟรี: คะแนนความเข้ากัน จุดที่เสริมกัน จุดที่ต้องระวัง และแนวโน้มความสัมพันธ์',
+    intro: 'กรอกวันเกิดของคุณกับคนใกล้ชิด (คู่รัก หุ้นส่วน เพื่อน) รู้คะแนนความเข้ากัน จุดที่เสริมกัน และจุดที่ต้องระวัง ฟรี ไม่ต้องสมัคร',
     form: () => `<form id="f" class="two" autocomplete="off">${personFields('a_', 'คุณ')}${personFields('b_', 'อีกฝ่าย')}<button type="submit">เทียบดวง</button></form>`,
     sets: ['compat-dm', 'compat-zod']
   },
   phone: {
     title: 'วิเคราะห์เบอร์โทร คู่เลขดวงดาว + ธาตุเทียบดวงจีน', script: 'phone.js',
-    desc: 'วิเคราะห์เบอร์โทรศัพท์ฟรี: คะแนนคู่เลข ดาวประจำเลข คำพยากรณ์ ธาตุ河圖ของเบอร์ และเทียบกับธาตุเสริม (用神) ในดวงจีนของคุณ',
+    desc: 'เช็คเบอร์มงคลฟรี: คะแนนคู่เลข ความหมายของเบอร์ และเบอร์นี้เสริมดวงตามวันเดือนปีเกิดของคุณหรือไม่',
     intro: 'กรอกเบอร์โทร (ดู 8 หลักท้าย) ระบบจะให้คะแนนคู่เลขทีละคู่ และถ้าคุณตั้งดวงไว้ที่หน้าแรกแล้ว จะเทียบธาตุของเบอร์กับธาตุเสริมในดวงให้ด้วย',
     form: () => `<form id="f" autocomplete="off">
 <label>เบอร์โทร <input type="tel" name="number" inputmode="tel" placeholder="เช่น 081-234-5678" required maxlength="20"></label>
@@ -297,16 +348,11 @@ function toolBody(t) {
 ${t.form()}
 <div id="out" aria-live="polite"></div>
 </section>
-<p class="muted">คลังคำอ่านที่ใช้: ${t.sets.map(x => `<a href="../${SETS[x].dir}/">${esc(SETS[x].labelTh)}</a>`).join(' · ')}</p>
 <script src="../engine/hora.js"></script>
 <script type="module" src="../${t.script}"></script>`;
 }
 
 // ---------- หน้าคำอ่าน ----------
-function factsHtml(facts) {
-  return '<ul class="facts">' + String(facts || '').split('\n').filter(l => l.trim()).map(l =>
-    l.startsWith('  ') ? `<li class="sub">${esc(l.trim())}</li>` : `<li>${esc(l)}</li>`).join('') + '</ul>';
-}
 
 function itemBody(setKey, key, e, nav, related) {
   const up = '../../', sib = k => '../' + slugOf(k, setKey) + '/';
@@ -314,8 +360,7 @@ function itemBody(setKey, key, e, nav, related) {
 <nav class="crumbs"><a href="${up}">หน้าแรก</a> › <a href="../">${esc(SETS[setKey].label + ' ' + SETS[setKey].labelTh)}</a></nav>
 <article class="card reading">
 <h1>${esc(e.title)}</h1>
-${e.reviewed ? '<p class="badge ok">✔ ตรวจทานโดยซินแสแล้ว</p>' : '<p class="badge">เอไอเขียน · ยังไม่ได้ตรวจทาน</p>'}
-<details class="facts-box"><summary>ข้อมูลที่ระบบคำนวณ (ใช้เป็นฐานของคำอ่าน)</summary>${factsHtml(e.facts)}</details>
+${e.reviewed ? '<p class="badge ok">✔ ตรวจทานโดยซินแสแล้ว</p>' : ''}
 ${renderMd(e.text)}
 </article>
 <nav class="pager">${nav.prev ? `<a href="${sib(nav.prev)}">‹ ${esc(nav.prev)}</a>` : '<span></span>'}${nav.next ? `<a href="${sib(nav.next)}">${esc(nav.next)} ›</a>` : '<span></span>'}</nav>
@@ -326,7 +371,7 @@ ${promo(up)}`;
 }
 
 // ---------- เกี่ยวกับเรา · ติดต่อเรา ----------
-const ABOUT_PAGE = {title: 'เกี่ยวกับซินแสจู', desc: 'ซินแสจู เว็บดูดวงจีนสี่เสา (ปาจื้อ) ฟรี คำนวณดวงในเครื่องของคุณ พร้อมคลังคำอ่านและบริการดวงรายวันทางไลน์'};
+const ABOUT_PAGE = {title: 'เกี่ยวกับซินแสจู', desc: 'ซินแสจู เว็บดูดวงจีนสี่เสา ฟรี ตั้งดวงทันทีจากวันเวลาเกิด พร้อมคลังคำอ่านและบริการดวงรายวันทางไลน์'};
 function aboutBody(total) {
   const offers = [
     ['☯️', 'ดูดวงฟรี', 'ตั้งดวงสี่เสาจากวันเวลาเกิด พร้อมคำอ่านพื้นดวง ธาตุเสริม ดาวพิเศษ วัยจร และดวงรายปี', ''],
@@ -341,15 +386,8 @@ function aboutBody(total) {
 <section class="card"><h2>เราทำอะไร</h2>
 <ul class="feats">${offers.map(([i, t, d, u]) => `<li><span class="ico">${i}</span><div><a href="../${u}"><b>${esc(t)}</b></a><br><small class="muted">${esc(d)}</small></div></li>`).join('')}</ul>
 </section>
-<section class="card"><h2>ดวงคำนวณอย่างไร</h2>
-<p>ซินแสจูตั้งดวงสี่เสา (ปาจื้อ) จากปี เดือน วัน และยามเกิด ตามหลักปฏิทินจีน แล้ววิเคราะห์ธาตุทั้งห้า ความแข็งอ่อนของดวง ธาตุเสริม สิบเทพ ดาวพิเศษ และวัยจร ด้วยระบบคำนวณเดียวกันทั้งเว็บ</p>
-<p>การคำนวณทำในเบราว์เซอร์ของคุณเอง วันเกิดที่กรอกบนเว็บไม่ถูกส่งออกไปที่ไหน</p></section>
-<section class="card"><h2>คำอ่านเขียนอย่างไร</h2>
-<p>คลังคำอ่าน ${total.toLocaleString('en-US')} หัวข้อ เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณได้ของแต่ละหัวข้อ แล้วทยอยตรวจทาน หน้าคำอ่านทุกหน้ามีป้ายบอกว่าตรวจทานแล้วหรือยัง</p>
+<section class="card"><h2>สิ่งที่ควรรู้</h2>
 <p>คำอ่านเป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจ ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน</p></section>
-<section class="card"><h2>ความเป็นส่วนตัว</h2>
-<p>บนเว็บ: ไม่ต้องสมัคร ไม่เก็บวันเกิด ดวงที่ตั้งไว้จำไว้ในเครื่องของคุณเท่านั้น ลบได้ด้วยการล้างข้อมูลเว็บในเบราว์เซอร์</p>
-<p>สมาชิกดวงรายวัน: วันเวลาเกิดที่ส่งให้ทางไลน์ ใช้ตั้งดวงเพื่อส่งดวงรายวันให้คุณเท่านั้น</p></section>
 <p class="cta"><a class="button" href="../#chart">ลองดูดวงฟรี</a> <a class="button ghost" href="../contact/">ติดต่อเรา</a></p>`;
 }
 
@@ -455,18 +493,25 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   fs.rmSync(out, {recursive: true, force: true});
   // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
   const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
-  for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
-  fs.mkdirSync(path.join(out, 'icons'), {recursive: true});
-  for (const f of fs.readdirSync(path.join(ROOT, 'site', 'icons'))) fs.copyFileSync(path.join(ROOT, 'site', 'icons', f), path.join(out, 'icons', f));
+  for (const f of ['app.js', 'topic.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  for (const d of ['icons', 'cover']) {
+    fs.mkdirSync(path.join(out, d), {recursive: true});
+    for (const f of fs.readdirSync(path.join(ROOT, 'site', d))) fs.copyFileSync(path.join(ROOT, 'site', d, f), path.join(out, d, f));
+  }
   for (const f of ['icon-180.png', 'og.jpg', 'favicon.png', 'logo.webp', 'logo-word.webp']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(out, f));   // รูป (ไบนารี)
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
 
   const urls = [siteUrl];
   const total = SET_ORDER.reduce((n, s) => n + totals[s], 0);
-  write('index.html', layout({title: SITE_NAME, desc: 'ตั้งดวงจีนสี่เสา (八字 ปาจื้อ) ฟรี คำนวณทันทีในเบราว์เซอร์ พร้อมคำอ่านเฉพาะดวงจากคลัง ' + total.toLocaleString('en-US') + ' หัวข้อ: ธาตุตัวเอง ฤดูเกิด เสาวันเกิด 十神 ธาตุเสริม ดาวพิเศษ วัยจร ดวงปี และความเข้ากัน',
+  write('index.html', layout({title: 'ดูดวงรายวัน รู้ล่วงหน้า ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน | ซินแสจู', desc: `ดูดวงรายวันเฉพาะดวงของคุณ ส่งตรงทางไลน์ทุกเช้า รู้ล่วงหน้าว่าวันนี้ควรทำอะไร ควรเลี่ยงอะไร ปรับไลฟ์สไตล์ชีวิตได้ทุกวัน ทดลองฟรี ${PLAN.trialDays} วัน พร้อมดูดวงวันเดือนปีเกิดฟรี`,
     body: homeBody(h, data, counts, totals), canonical: siteUrl, here: 'home'}));
 
+  for (const [dir, t] of Object.entries(TOPIC_PAGES)) {
+    const url = siteUrl + dir + '/', y = t.year || TOPIC_YEAR;
+    urls.push(url);
+    write(dir + '/index.html', layout({title: (typeof t.title === 'function' ? t.title(y) : t.title) + ' | ซินแสจู', desc: t.intro(y), depth: 1, canonical: url, here: dir, body: topicBody(dir, t)}));
+  }
   for (const [dir, t] of Object.entries(TOOLS)) {
     const url = siteUrl + dir + '/';
     urls.push(url);

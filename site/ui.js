@@ -51,7 +51,10 @@ export const meter = (pct, cls = '') => `<div class="meter"><i class="${cls}" st
 
 // ฟอร์มวันเกิดชุดเดียว (ชื่อช่องมี prefix เพื่อใส่หลายคนในฟอร์มเดียวได้) — อ่าน/เติมค่า
 export function readPerson(form, p = '') {
-  return {date: form[p + 'date'].value, time: form[p + 'time'].value, notime: form[p + 'notime'].checked, gender: form[p + 'gender'].value};
+  const v = {date: form[p + 'date'].value, time: form[p + 'time'].value, notime: form[p + 'notime'].checked, gender: form[p + 'gender'].value};
+  // ชื่อ นามสกุล (ใช้ทักทายในผล) — มีเฉพาะฟอร์มหน้าดูดวงตามเรื่อง/หน้าแรก
+  if (form[p + 'name']) { v.name = form[p + 'name'].value.trim(); v.surname = form[p + 'surname'].value.trim(); }
+  return v;
 }
 export function fillPerson(form, v, p = '') {
   if (!v || !v.date) return;
@@ -60,6 +63,7 @@ export function fillPerson(form, v, p = '') {
   form[p + 'notime'].checked = !!v.notime;
   form[p + 'time'].disabled = !!v.notime;
   form[p + 'gender'].value = v.gender === 'หญิง' ? 'หญิง' : 'ชาย';
+  if (form[p + 'name']) { form[p + 'name'].value = v.name || ''; form[p + 'surname'].value = v.surname || ''; }
 }
 export function wireNoTime(form, p = '') {
   form[p + 'notime'].addEventListener('change', () => { form[p + 'time'].disabled = form[p + 'notime'].checked; });
