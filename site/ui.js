@@ -2,6 +2,7 @@
 // root = ทางกลับไปรากเว็บจากหน้านั้น ('' = หน้าแรก · '../' = หน้าใต้โฟลเดอร์)
 import {escapeHtml as esc, renderMd} from './md.js';
 import {dataUrl} from './slug.js';
+import {zhHtml} from './zh.js';
 
 export {esc};
 export const ELEM_CLASS = {'木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water'};
@@ -29,7 +30,7 @@ export function makeReader(root = '') {
   };
   const card = (e, open, title) => `<details class="card reading"${open ? ' open' : ''}><summary>${esc(title || e.title)}</summary>` +
     `<div class="body">${renderMd(e.text)}<p><a href="${esc(root + e.url)}">เปิดหน้าคำอ่านนี้ ›</a></p></div></details>`;
-  // groups = [{title, items: [{set, key, label?}], open?}] → HTML ทั้งหมด (ชิ้นที่ยังไม่มีข้อความ = "กำลังจัดทำ")
+  // groups = [{title, items: [{set, key, label?}], open?}] · label = ชื่อแทน · map(entry) → entry ที่ปรับแล้ว (เช่นเปลี่ยนปีในข้อความ) → HTML ทั้งหมด (ชิ้นที่ยังไม่มีข้อความ = "กำลังจัดทำ")
   async function groupsHtml(groups) {
     const got = await Promise.all(groups.map(g => Promise.all(g.items.map(x => load(x.set, x.key).then(e => ({...x, e}))))));
     let missing = 0;
@@ -37,9 +38,9 @@ export function makeReader(root = '') {
       const have = got[gi].filter(x => x.e);
       missing += got[gi].length - have.length;
       if (!have.length) return '';
-      return `<section class="group"><h2>${esc(g.title)}</h2>${have.map(x => card(x.e, g.open || have.length === 1, x.label)).join('')}</section>`;
+      return `<section class="group"><h2>${esc(g.title)}</h2>${have.map(x => card(x.map ? x.map(x.e) : x.e, g.open || have.length === 1, x.label)).join('')}</section>`;
     }).join('');
-    return (html || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
+    return zhHtml(html || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
       (missing ? `<p class="muted">อีก ${missing} หัวข้อกำลังจัดทำ</p>` : '');
   }
   return {load, card, groupsHtml};
@@ -62,4 +63,15 @@ export function fillPerson(form, v, p = '') {
 }
 export function wireNoTime(form, p = '') {
   form[p + 'notime'].addEventListener('change', () => { form[p + 'time'].disabled = form[p + 'notime'].checked; });
+}
+
+// คำอ่าน 流年 ใช้ร่วมกันทุก 60 ปี (key = 日主@กะจื้อ) แต่ชื่อ/ข้อความในคลังอ้างปีของรอบหนึ่ง (ปีใน title)
+// → เปลี่ยนเป็นปีที่เลือก และแสดงเป็น พ.ศ. ในชื่อ
+export function retime(e, year) {
+  const m = String(e.title).match(/ค\.ศ\. (\d{4})/);
+  if (!m) return e;
+  const y0 = Number(m[1]);
+  const fix = t => String(t).replace(new RegExp('พ\\.ศ\\. ?' + (y0 + 543), 'g'), 'พ.ศ. ' + (year + 543))
+    .replace(new RegExp('(?<!\\d)' + y0 + '(?!\\d)', 'g'), String(year));
+  return {...e, title: fix(e.title).replace('ค.ศ. ' + year, 'พ.ศ. ' + (year + 543)), text: fix(e.text)};
 }

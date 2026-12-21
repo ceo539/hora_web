@@ -16,8 +16,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ROOT, SETS, SET_ORDER, loadHora, readContent, browserBundle, slugOf, pageUrl, dataUrl, horaCommit} from './lib.mjs';
 import {escapeHtml as esc, renderMd, plainSummary} from '../site/md.js';
+import {zhHtml, stemIcon, stemTh, BRANCH_ICON} from '../site/zh.js';
 
-export const SITE_NAME = 'ซินแสหมู — ดูดวงจีน 八字';
+export const SITE_NAME = 'ซินแสหมู — ดูดวงจีนปาจื้อ';
 const DISCLAIMER = 'คำอ่านในเว็บนี้เขียนโดยเอไอ (ปัญญาประดิษฐ์) จากข้อมูลที่ระบบคำนวณ เป็นแนวโน้มโดยรวม ผลจริงของแต่ละคนขึ้นกับทั้งดวง ใช้เป็นความเชื่อประกอบการตัดสินใจเท่านั้น';
 
 function layout({title, desc, body, depth = 0, canonical, root}) {
@@ -35,11 +36,11 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="${up}">🐷 ซินแสหมู <span>八字</span></a>
+<header class="top"><a class="brand" href="${up}">🐷 ซินแสหมู <span>☯️ ปาจื้อ</span></a>
 <nav><a href="${up}#chart">ตั้งดวง</a><a href="${up}match/">ดวงคู่</a><a href="${up}phone/">เบอร์</a><a href="${up}#library">คลัง</a></nav></header>
 <main>
 ${body}
@@ -54,9 +55,9 @@ ${body}
 const MONTH_ORDER = ['寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '子', '丑'];
 
 function dmGrid(h, content, up) {
-  const STEMS = h.get('STEMS'), STEM_TH = h.get('STEM_TH'), BRANCH_TH = h.get('BRANCH_TH');
-  const head = '<tr><th></th>' + MONTH_ORDER.map(b => `<th><span class="zh">${b}</span><small>${esc(BRANCH_TH[b])}</small></th>`).join('') + '</tr>';
-  const rows = STEMS.map(s => '<tr><th><span class="zh">' + s + '</span><small>' + esc(STEM_TH[s]) + '</small></th>' + MONTH_ORDER.map(b => {
+  const STEMS = h.get('STEMS'), BRANCH_TH = h.get('BRANCH_TH');
+  const head = '<tr><th></th>' + MONTH_ORDER.map(b => `<th><span class="ico">${BRANCH_ICON[b]}</span><small>${esc(BRANCH_TH[b])}</small></th>`).join('') + '</tr>';
+  const rows = STEMS.map(s => '<tr><th><span class="ico">' + stemIcon(s) + '</span><small>' + esc(stemTh(s)) + '</small></th>' + MONTH_ORDER.map(b => {
     const k = s + '-' + b;
     return content[k] ? `<td><a href="${up}${pageUrl('dm-season', k)}" title="${esc(content[k].title)}">อ่าน</a></td>` : '<td class="muted">·</td>';
   }).join('') + '</tr>').join('\n');
@@ -69,8 +70,8 @@ function pillarGrid(h, content, up) {
   for (let i = 0; i < 60; i++) {
     const k = STEMS[i % 10] + BRANCH[i % 12];
     items.push(content[k]
-      ? `<a class="chip" href="${up}${pageUrl('day-pillar', k)}"><span class="zh">${k}</span><small>${esc(BRANCH_TH[k[1]])}</small></a>`
-      : `<span class="chip off"><span class="zh">${k}</span><small>${esc(BRANCH_TH[k[1]])}</small></span>`);
+      ? `<a class="chip" href="${up}${pageUrl('day-pillar', k)}"><span class="ico">${stemIcon(k[0]) + BRANCH_ICON[k[1]]}</span><small>${esc(stemTh(k[0]))}</small><small>${esc(BRANCH_TH[k[1]])}</small></a>`
+      : `<span class="chip off"><span class="ico">${stemIcon(k[0]) + BRANCH_ICON[k[1]]}</span><small>${esc(stemTh(k[0]))}</small><small>${esc(BRANCH_TH[k[1]])}</small></span>`);
   }
   return '<div class="chips">' + items.join('') + '</div>';
 }
@@ -78,7 +79,7 @@ function pillarGrid(h, content, up) {
 function homeBody(h, data, counts, totals) {
   return `
 <section class="hero">
-<h1>ดูดวงจีน 八字 (ปาจื้อ) ฟรี</h1>
+<h1>ดูดวงจีนสี่เสา (ปาจื้อ) ฟรี</h1>
 <p>กรอกวันเวลาเกิด ระบบจะตั้งดวงสี่เสาให้ทันที แล้วประกอบคำอ่านที่ตรงกับดวงของคุณ — ธาตุตัวเอง ฤดูเกิด เสาวันเกิด 十神 ในแต่ละเสา ธาตุเสริม ดาวพิเศษ ฮะ/ชงในดวง วัยจร และดวงปีนี้</p>
 </section>
 <section id="chart" class="card">
@@ -94,14 +95,14 @@ function homeBody(h, data, counts, totals) {
 <h2>เครื่องมืออื่น</h2>
 <ul class="sets"><li><a href="match/">ดูดวงคู่</a> — เทียบดวงสองคน คะแนนเข้ากัน + คำอ่าน 日主 × 日主</li><li><a href="phone/">วิเคราะห์เบอร์โทร</a> — คู่เลขดวงดาว + ธาตุของเบอร์เทียบดวงจีน</li></ul>
 <h2>คลังคำอ่าน</h2>
-<h3>${esc(SETS['dm-season'].label)} — ${esc(SETS['dm-season'].labelTh)} <small class="muted">${counts['dm-season']}/${totals['dm-season']}</small></h3>
-<p class="muted">แถว = ธาตุตัวเอง (日主 ก้านของวันเกิด) · คอลัมน์ = เดือนเกิด (月令)</p>
+<h3>${esc(SETS['dm-season'].label)} ${esc(SETS['dm-season'].labelTh)} <small class="muted">${counts['dm-season']}/${totals['dm-season']}</small></h3>
+<p class="muted">แถว = ธาตุตัวเอง (ก้านของวันเกิด) · คอลัมน์ = เดือนเกิด</p>
 ${dmGrid(h, data['dm-season'], '')}
-<h3>${esc(SETS['day-pillar'].label)} — ${esc(SETS['day-pillar'].labelTh)} <small class="muted">${counts['day-pillar']}/${totals['day-pillar']}</small></h3>
+<h3>${esc(SETS['day-pillar'].label)} ${esc(SETS['day-pillar'].labelTh)} <small class="muted">${counts['day-pillar']}/${totals['day-pillar']}</small></h3>
 ${pillarGrid(h, data['day-pillar'], '')}
 <h3>ชุดอื่น ๆ</h3>
 <ul class="sets">${SET_ORDER.filter(x => x !== 'dm-season' && x !== 'day-pillar').map(x =>
-    `<li><a href="${SETS[x].dir}/"><span class="zh">${esc(SETS[x].label)}</span> ${esc(SETS[x].labelTh)}</a> <small class="muted">${counts[x]}/${totals[x]}</small></li>`).join('')}</ul>
+    `<li><a href="${SETS[x].dir}/"><span class="ico">${esc(SETS[x].label)}</span> ${esc(SETS[x].labelTh)}</a> <small class="muted">${counts[x]}/${totals[x]}</small></li>`).join('')}</ul>
 </section>
 <script src="engine/hora.js"></script>
 <script type="module" src="app.js"></script>`;
@@ -156,7 +157,7 @@ function factsHtml(facts) {
 function itemBody(setKey, key, e, nav, related) {
   const up = '../../', sib = k => '../' + slugOf(k, setKey) + '/';
   return `
-<nav class="crumbs"><a href="${up}">หน้าแรก</a> › <a href="../">${esc(SETS[setKey].label)}</a></nav>
+<nav class="crumbs"><a href="${up}">หน้าแรก</a> › <a href="../">${esc(SETS[setKey].label + ' ' + SETS[setKey].labelTh)}</a></nav>
 <article class="card reading">
 <h1>${esc(e.title)}</h1>
 ${e.reviewed ? '<p class="badge ok">✔ ตรวจทานโดยซินแสแล้ว</p>' : '<p class="badge">เอไอเขียน · ยังไม่ได้ตรวจทาน</p>'}
@@ -174,7 +175,7 @@ function setIndexBody(setKey, items, titleOf, content) {
   return `
 <nav class="crumbs"><a href="../">หน้าแรก</a> › <a href="../#library">คลังคำอ่าน</a></nav>
 <section class="card">
-<h1><span class="zh">${esc(SETS[setKey].label)}</span> ${esc(SETS[setKey].labelTh)}</h1>
+<h1><span class="ico">${esc(SETS[setKey].label)}</span> ${esc(SETS[setKey].labelTh)}</h1>
 <p class="muted">มีคำอ่านแล้ว ${items.filter(k => content[k]).length} จาก ${items.length} ชิ้น</p>
 <ul class="toc">${items.map(k => content[k]
     ? `<li><a href="${slugOf(k, setKey)}/">${esc(content[k].title)}</a></li>`
@@ -197,8 +198,9 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
   });
 
   fs.rmSync(out, {recursive: true, force: true});
-  const write = (rel, text) => { const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
-  for (const f of ['app.js', 'ui.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
+  // หน้า HTML ทุกหน้า: อักษรจีนในข้อความที่ผู้ใช้เห็น → สัญลักษณ์ + คำไทย (site/zh.js)
+  const write = (rel, text) => { if (rel.endsWith('.html')) text = zhHtml(text); const p = path.join(out, rel); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, text); };
+  for (const f of ['app.js', 'ui.js', 'zh.js', 'md.js', 'slug.js', 'match.js', 'phone.js', 'style.css']) write(f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8'));
   write('engine/hora.js', browserBundle());
   write('.nojekyll', '');
 
@@ -217,8 +219,8 @@ export function build({out = path.join(ROOT, 'dist'), contentDir, siteUrl = proc
     const all = LIB[s].items(), items = all.filter(k => data[s][k]);
     const indexUrl = siteUrl + SETS[s].dir + '/';
     if (items.length) urls.push(indexUrl);   // สารบัญที่ยังว่างไม่ส่งให้ search engine
-    write(SETS[s].dir + '/index.html', layout({title: SETS[s].label + ' ' + SETS[s].labelTh + ' | ' + SITE_NAME,
-      desc: 'คำอ่าน' + SETS[s].labelTh + ' (' + SETS[s].label + ') ' + all.length + ' แบบ', depth: 1, canonical: indexUrl,
+    write(SETS[s].dir + '/index.html', layout({title: SETS[s].labelTh + ' | ' + SITE_NAME,
+      desc: 'คำอ่าน' + SETS[s].labelTh + ' ' + all.length + ' แบบ', depth: 1, canonical: indexUrl,
       body: setIndexBody(s, all, k => LIB[s].title(k), data[s])}));
     items.forEach((k, i) => {
       const e = data[s][k];

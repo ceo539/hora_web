@@ -14,13 +14,13 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 "Noto Sans Thai", system-ui, sans-serif; }
 a { color: var(--accent); }
 main { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
-.zh, .stem, .branch, .hidden { font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; }
+
 .muted { color: var(--muted); }
 small { font-size: .82em; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 2; }
 .brand { font-weight: 700; text-decoration: none; color: var(--ink); }
-.brand span { font-family: "Noto Serif TC", serif; color: var(--accent); }
+.brand span { color: var(--accent); }
 .top nav a { margin-left: 16px; text-decoration: none; }
 
 .hero h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.3; margin: 28px 0 8px; }
@@ -125,3 +125,31 @@ table.pairs { min-width: 0; }
   .roles .bar { grid-template-columns: 5.5em 1fr 2.8em; }
   .roles .bar small { grid-column: 2 / -1; }
 }
+
+/* ดวงรายปี: แถบวัยจร + เลือกปี */
+.luck-strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; margin-top: 10px; }
+.luck-strip .luck { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 6px 8px; line-height: 1.3;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font-weight: 400; }
+.luck-strip .luck .zh { font-size: 1.2rem; }
+.luck-strip .luck small { color: var(--muted); }
+.luck-strip .luck.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.year-pick { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.year-pick select { flex: 1; min-width: 0; max-width: 340px; }
+.year-pick button { padding: 8px 14px; }
+.year-pick button:disabled { opacity: .4; cursor: default; }
+.timeline .years { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.timeline .years > li { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.timeline .years > li.now .yhead b:first-child { color: var(--accent); }
+.yhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.yscore { margin-left: auto; }
+.timeline .years ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .9rem; color: var(--muted); }
+
+/* สัญลักษณ์แทนอักษรจีน (ไอคอนธาตุ/นักษัตร) */
+.ico { font-size: 1.15em; line-height: 1.2; }
+.pillar .stem, .pillar .branch, .side .stem { font-family: inherit; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1.2; }
+.pillar small { display: block; }
+.hidden span { font-family: inherit; font-size: 1.1rem; }
+.chip .ico { font-size: 1.25rem; }
+.luck-strip .luck .ico { font-size: 1.3rem; }
+.grid th .ico { display: block; font-size: 1.2rem; }
+.brand span { font-family: inherit; }

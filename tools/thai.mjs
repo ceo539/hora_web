@@ -1,13 +1,15 @@
 // คำอ่านเป็นภาษาไทยล้วน: ตัดคำอังกฤษที่ AI ใส่วงเล็บซ้ำความ + แทนคำอังกฤษ/คำเพี้ยนที่พบบ่อยด้วยคำไทย
+// แล้วแปลงอักษรจีนเป็นสัญลักษณ์ + คำไทย (site/zh.js — ชุดเดียวกับที่หน้าเว็บใช้)
 // generate.mjs / import-csv.mjs เรียก thaiOnly() ก่อนบันทึกทุกชิ้น · test/content.test.mjs ตรวจว่าไม่เหลือ
 //
 //   node tools/thai.mjs        → ทำความสะอาด content/ ทั้งหมด แล้วบอกจุดที่ยังเหลือ (ต้องแก้มือ)
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readContent, writeContent, loadHora, SET_ORDER} from './lib.mjs';
+import {zhToSymbol} from '../site/zh.js';
 
-// ละติน (รวมเวียดนาม) · ซีริลลิก · คานะ · ฮันกึล · สัญลักษณ์ LaTeX
-export const FOREIGN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF$\\]/;
+// ละติน (รวมเวียดนาม) · ซีริลลิก · คานะ · ฮันกึล · อักษรจีน · สัญลักษณ์ LaTeX
+export const FOREIGN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF$\\]/;
 
 const EN = String.raw`[A-Za-z][A-Za-z0-9.'’&+\-]*(?:[ ,/&+\-]+[A-Za-z0-9][A-Za-z0-9.'’&+\-]*)*`;
 const PAREN_EN = new RegExp(String.raw` ?\(\s*(?:${EN})\s*\)`, 'g');   // หมดไฟ (Burnout) → หมดไฟ
@@ -47,7 +49,7 @@ const WORDS = [
 export function thaiOnly(text) {
   let t = String(text || '').replace(PAREN_EN, '').replace(EN_THEN_TH, (m, en, th) => th);
   for (const [re, to] of WORDS) t = t.replace(re, to);
-  return t;
+  return zhToSymbol(t);
 }
 
 // จุดที่ยังมีอักษรต่างภาษา (พร้อมบริบท) — ให้แก้มือ

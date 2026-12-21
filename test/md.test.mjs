@@ -27,3 +27,14 @@ test('สรุปสั้นสำหรับ meta description', () => {
   assert.ok(s.endsWith('…'));
   assert.doesNotMatch(s, /\*\*|ภาพรวมตัวตน/);
 });
+
+test('retime: คำอ่าน流年 (ใช้ร่วมทุก 60 ปี) เปลี่ยนปีในชื่อ/ข้อความเป็นปีที่เลือก', async () => {
+  const {retime} = await import('../site/ui.js');
+  const e = {title: 'ปี 丙申 (ค.ศ. 2076 · วอก) สำหรับ日主 丁 (ไฟ-)', text: 'ในปี 2076 (พ.ศ. 2619) นี้ ค.ศ. 2076 ส่วนปี 20761 ไม่ใช่', url: 'x/'};
+  const r = retime(e, 2016);
+  assert.equal(r.title, 'ปี 丙申 (พ.ศ. 2559 · วอก) สำหรับ日主 丁 (ไฟ-)');
+  assert.equal(r.text, 'ในปี 2016 (พ.ศ. 2559) นี้ ค.ศ. 2016 ส่วนปี 20761 ไม่ใช่');
+  assert.equal(r.url, 'x/');
+  assert.equal(retime(e, 2076).title, 'ปี 丙申 (พ.ศ. 2619 · วอก) สำหรับ日主 丁 (ไฟ-)');
+  assert.deepEqual(retime({title: 'ไม่มีปี', text: 'a'}, 2020), {title: 'ไม่มีปี', text: 'a'});
+});

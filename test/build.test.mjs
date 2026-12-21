@@ -53,7 +53,8 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.equal(r.pages, 9, 'หน้าแรก + เครื่องมือ 2 หน้า + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
 
   const page = fs.readFileSync(path.join(out, 'day-master/jia-yin/index.html'), 'utf8');
-  assert.match(page, /<h1>日主 甲 เกิดเดือน 寅<\/h1>/);
+  assert.match(page, /<h1>ธาตุตัวเอง 🌳ไม้หยาง เกิดเดือน 🐯ขาล<\/h1>/, 'อักษรจีนในหน้า → สัญลักษณ์ + คำไทย');
+  assert.doesNotMatch(page.replace(/<script[\s\S]*?<\/script>/g, ''), /[\u3400-\u9FFF]/);
   assert.match(page, /<h3>1\. ภาพรวมตัวตน<\/h3>/);
   assert.match(page, /&lt;script&gt;/);
   assert.doesNotMatch(page, /<script>x/);
@@ -79,10 +80,10 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'data/flow-year/jia-bing-wu.json'), 'utf8')).text, 'ปีนี้');
 
   const fy = fs.readFileSync(path.join(out, 'year-forecast/jia-bing-wu/index.html'), 'utf8');
-  assert.match(fy, /<a href="\.\.\/">流年<\/a>/, 'breadcrumb ไปสารบัญชุด');
+  assert.match(fy, /<a href="\.\.\/">🗓️ ดวงปีจรตามธาตุตัวเอง<\/a>/, 'breadcrumb ไปสารบัญชุด');
   const idx = fs.readFileSync(path.join(out, 'year-forecast/index.html'), 'utf8');
-  assert.match(idx, /<a href="jia-bing-wu\/">ปี 丙午 สำหรับ日主 甲<\/a>/);
-  assert.match(idx, /<li class="muted">ปี 甲子/, 'ชิ้นที่ยังไม่มีคำอ่านแสดงจาง ๆ');
+  assert.match(idx, /<a href="jia-bing-wu\/">ปี 🔥ไฟหยาง🐴มะเมีย สำหรับธาตุตัวเอง 🌳ไม้หยาง<\/a>/);
+  assert.match(idx, /<li class="muted">ปี 🌳ไม้หยาง🐭ชวด/, 'ชิ้นที่ยังไม่มีคำอ่านแสดงจาง ๆ');
   assert.match(idx, /มีคำอ่านแล้ว 1 จาก 600 ชิ้น/);
   assert.ok(fs.existsSync(path.join(out, 'interactions/index.html')), 'สารบัญชุดว่างก็สร้าง');
 

@@ -32,21 +32,21 @@ export function browserBundle() {
     '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_, phone: phone}));\n  })();\n  return HoraLib.api_;\n}\n';
 }
 
-// ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) ----------
+// ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) · label = สัญลักษณ์ของชุด (เว็บไม่แสดงอักษรจีน) ----------
 export const SETS = {
-  'dm-season': {label: '日主 × 月令', labelTh: 'ธาตุตัวเอง × ฤดูเกิด'},
-  'day-pillar': {label: '日柱', labelTh: 'เสาวันเกิด'},
-  'dm': {label: '日主', labelTh: 'ธาตุตัวเอง 10 แบบ'},
-  'god-pos': {label: '十神 × 宮位', labelTh: 'ดาว十神ในแต่ละเสา'},
-  'yongshen': {label: '用神 · 忌神', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},
-  'nayin': {label: '納音', labelTh: 'ธาตุชีวิตตามปีเกิด'},
-  'shensha': {label: '神煞', labelTh: 'ดาวพิเศษในแต่ละเสา'},
-  'inter': {label: '刑沖合害', labelTh: 'ฮะ ชง ไห่ เฮ้ง พัว ระหว่างเสา'},
-  'luck': {label: '大運', labelTh: 'วัยจร 10 ปี × 十神'},
-  'compat-dm': {label: '日主 × 日主', labelTh: 'ความเข้ากันตามธาตุตัวเอง'},
-  'compat-zod': {label: '生肖', labelTh: 'ความเข้ากันตามปีนักษัตร'},
-  'phone': {label: '號碼', labelTh: 'คู่เลขเบอร์โทร'},
-  'flow-year': {label: '流年', labelTh: 'ดวงปีจรตามธาตุตัวเอง'}
+  'dm-season': {label: '🌗', labelTh: 'ธาตุตัวเอง × ฤดูเกิด'},
+  'day-pillar': {label: '📅', labelTh: 'เสาวันเกิด'},
+  'dm': {label: '☯️', labelTh: 'ธาตุตัวเอง 10 แบบ'},
+  'god-pos': {label: '🎭', labelTh: 'ดาว十神ในแต่ละเสา'},
+  'yongshen': {label: '⚖️', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},
+  'nayin': {label: '🎵', labelTh: 'ธาตุชีวิตตามปีเกิด'},
+  'shensha': {label: '✨', labelTh: 'ดาวพิเศษในแต่ละเสา'},
+  'inter': {label: '🔗', labelTh: 'ฮะ ชง ไห่ เฮ้ง พัว ระหว่างเสา'},
+  'luck': {label: '🛤️', labelTh: 'วัยจร 10 ปี × 十神'},
+  'compat-dm': {label: '💞', labelTh: 'ความเข้ากันตามธาตุตัวเอง'},
+  'compat-zod': {label: '🐾', labelTh: 'ความเข้ากันตามปีนักษัตร'},
+  'phone': {label: '📱', labelTh: 'คู่เลขเบอร์โทร'},
+  'flow-year': {label: '🗓️', labelTh: 'ดวงปีจรตามธาตุตัวเอง'}
 };
 Object.keys(SETS).forEach(k => { SETS[k].dir = SET_DIRS[k]; });
 export const SET_ORDER = Object.keys(SETS);

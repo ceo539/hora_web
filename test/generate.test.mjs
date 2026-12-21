@@ -35,7 +35,7 @@ test('สร้างชิ้นที่ยังขาดตามลำด�
     let c = readContent('dm-season', dir);
     assert.deepEqual(Object.keys(c), ['甲-子', '甲-丑']);
     assert.equal(c['甲-子'].status, 'done');
-    assert.equal(c['甲-子'].text, '**1. ภาพรวมตัวตน**\nคำอ่าน 甲');
+    assert.equal(c['甲-子'].text, '**1. ภาพรวมตัวตน**\nคำอ่าน 🌳ไม้หยาง', 'อักษรจีนในคำอ่านแปลงเป็นสัญลักษณ์ก่อนบันทึก');
     assert.equal(c['甲-子'].reviewed, false);
     assert.match(c['甲-子'].facts, /สถานะธาตุไม้ในฤดูนี้: 相/);
     assert.match(c['甲-子'].updated, /^\d{4}-\d\d-\d\d \d\d:\d\d$/);
@@ -67,7 +67,7 @@ test('ถูกตัด (length) → เขียนต่อ ไม่เก�
     assert.match(m.calls[1].body.messages[2].content, /เขียนต่อ/);
     assert.equal(e.status, 'cut');
     assert.equal(e.continued, 3);
-    assert.equal(e.text, '**1. ภาพรวมของคนเกิดวัน 甲子**\nส่วนแรก\n- ส่วนที่ 2\n- ส่วนที่ 3\n- ส่วนที่ 4');
+    assert.equal(e.text, '**1. ภาพรวมของคนเกิดวัน 🌳ไม้หยาง🐭ชวด**\nส่วนแรก\n- ส่วนที่ 2\n- ส่วนที่ 3\n- ส่วนที่ 4');
   } finally { m.server.close(); }
 });
 
