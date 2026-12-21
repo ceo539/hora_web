@@ -83,3 +83,14 @@ footer { border-top: 1px solid var(--line); padding: 16px; font-size: .85rem; co
   .pillar { padding: 8px 2px; }
   .top nav a { margin-left: 10px; }
 }
+
+/* คำอ่านเฉพาะดวง (หน้าแรก): กลุ่ม + ชิ้นพับได้ */
+.group > h2 { margin: 28px 0 0; font-size: 1.2rem; }
+.group .card { margin: 10px 0; }
+details.reading { padding: 0; }
+details.reading > summary { cursor: pointer; padding: 14px 20px; font-weight: 700; line-height: 1.45; }
+details.reading[open] > summary { border-bottom: 1px solid var(--line); }
+details.reading > .body { padding: 4px 20px 16px; }
+/* สารบัญ */
+.sets, .toc { padding-left: 1.2em; margin: 8px 0; }
+.sets li, .toc li { margin: 4px 0; }

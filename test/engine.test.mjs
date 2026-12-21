@@ -54,3 +54,17 @@ test('ผลไม่ขึ้นกับ timezone ของเครื่อ�
 test('วันเกิดผิด → error ภาษาไทย', () => {
   assert.throws(() => engine().chart({birthDate: '1800-01-01'}), /วันเกิดไม่ถูกต้อง/);
 });
+
+test('libraryKeys ในเบราว์เซอร์: ชิ้นคำอ่านที่ตรงกับดวง ทุก key มีจริงและทำ slug ได้', async () => {
+  const {dataUrl} = await import('../site/slug.js');
+  const L = engine(), S = loadHora().get('LIB_SETS');
+  const c = L.chart({birthDate: '1990-05-15', birthTime: '08:30', gender: 'ชาย'});
+  const keys = plain(L.libraryKeys(c, 2026));
+  const sets = new Set(keys.map(k => k.set));
+  for (const s of ['dm', 'dm-season', 'day-pillar', 'god-pos', 'yongshen', 'nayin', 'luck', 'flow-year']) assert.ok(sets.has(s), s);
+  for (const k of keys) {
+    assert.ok(S[k.set].items().includes(k.key), k.set + ' ' + k.key);
+    assert.match(dataUrl(k.set, k.key), /^data\/[a-z-]+\/[a-z0-9-]+\.json$/);
+  }
+  assert.ok(keys.some(k => k.key === '流年:' + c.pillars.day.stem + '@丙午'));
+});

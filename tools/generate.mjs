@@ -3,6 +3,7 @@
 // รันบนเครื่องที่มี Local AI (เช่น WSL ของเครื่อง RTX 3090):
 //   node tools/generate.mjs                         → ทำทุกชิ้นที่ยังไม่มี (ทำต่อจากเดิมได้เสมอ)
 //   node tools/generate.mjs --set day-pillar --limit 5
+//   node tools/generate.mjs --set dm,flow-year       → หลายชุด (คั่นด้วยจุลภาค)
 //   node tools/generate.mjs --redo 甲-寅             → สร้างชิ้นนี้ใหม่
 // แล้ว commit + push content/ → GitHub Pages อัปเดตเอง
 //
@@ -73,10 +74,16 @@ export async function generate(opts = {}, log = console.log) {
   };
   const hora = loadHora();
   const SETS = hora.get('LIB_SETS');
-  const sets = opts.set ? [opts.set] : SET_ORDER;
+  const sets = opts.set ? String(opts.set).split(',').map(x => x.trim()).filter(Boolean) : SET_ORDER;
   sets.forEach(s => { if (!SETS[s]) throw new Error('ไม่รู้จักชุด ' + s + ' (มี ' + SET_ORDER.join(', ') + ')'); });
   const redo = new Set(opts.redo || []);
-  let done = 0;
+  let done = 0, todo = 0;
+  for (const setKey of sets) {
+    const data = readContent(setKey, opts.dir);
+    todo += SETS[setKey].items().filter(k => !data[k] || redo.has(k)).length;
+  }
+  todo = Math.min(todo, opts.limit ?? Infinity);
+  log('📚 ต้องสร้าง ' + todo + ' ชิ้น (' + sets.join(', ') + ')');
   for (const setKey of sets) {
     const set = SETS[setKey], items = set.items();
     const data = readContent(setKey, opts.dir);
@@ -91,7 +98,7 @@ export async function generate(opts = {}, log = console.log) {
         continued: r.continued, seconds, updated: bkkStamp(), reviewed: false};
       writeContent(setKey, data, items, opts.dir);   // บันทึกทุกชิ้น → หยุดกลางทางก็ไม่เสียงาน
       done++;
-      log('✅ ' + setKey + ' ' + key + ' · ' + r.text.length + ' ตัวอักษร · ' + seconds + ' วิ' + (r.status === 'cut' ? ' · ⚠️ ถูกตัด' : ''));
+      log('✅ [' + done + '/' + todo + '] ' + setKey + ' ' + key + ' · ' + r.text.length + ' ตัวอักษร · ' + seconds + ' วิ' + (r.status === 'cut' ? ' · ⚠️ ถูกตัด' : ''));
     }
   }
   return done;

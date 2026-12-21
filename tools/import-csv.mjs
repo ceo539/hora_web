@@ -1,14 +1,14 @@
 // นำคำอ่านที่ hora (Apps Script) สร้างไว้ในชีต "ซินแสหมู — คลังคำอ่านพื้นดวง" เข้ามาใน content/
 //
-//   ในชีต: เลือกแท็บ → ไฟล์ → ดาวน์โหลด → CSV  (ทำทีละแท็บ: 日主×月令 และ 日柱)
-//   node tools/import-csv.mjs ~/Downloads/คลังคำอ่าน-日主×月令.csv
+//   ในชีต: เลือกแท็บ → ไฟล์ → ดาวน์โหลด → CSV  (ทำทีละแท็บ · 13 แท็บ) แล้วส่งให้ทีเดียวได้หลายไฟล์
+//   node tools/import-csv.mjs ~/Downloads/คลังคำอ่าน-*.csv
 //   node tools/import-csv.mjs ไฟล์.csv --force      → ทับชิ้นที่มีอยู่แล้วด้วย
 //
-// รับเฉพาะแถว status = done/cut ที่มีข้อความ · ชุดดูจากรูปแบบ key (甲-寅 = dm-season, 甲子 = day-pillar)
+// รับเฉพาะแถว status = done/cut ที่มีข้อความ · ชุดดูจาก key (key ไม่ซ้ำกันข้ามชุด)
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readContent, writeContent, loadHora} from './lib.mjs';
+import {readContent, writeContent, loadHora, SET_ORDER} from './lib.mjs';
 
 // CSV ตาม RFC 4180 (ช่องที่มี , " หรือขึ้นบรรทัดใหม่อยู่ในเครื่องหมายคำพูด "" = " )
 export function parseCsv(text) {
@@ -38,13 +38,15 @@ export function importCsv(text, opts = {}) {
   const col = name => head.indexOf(name);
   ['key', 'status', 'text'].forEach(n => { if (col(n) < 0) throw new Error('CSV ไม่มีคอลัมน์ ' + n + ' (ต้องดาวน์โหลดจากชีตคลังคำอ่านของ hora)'); });
   const SETS = loadHora().get('LIB_SETS');
+  const setOf = {};
+  SET_ORDER.forEach(s => SETS[s].items().forEach(k => { setOf[k] = s; }));
   const stats = {added: 0, skipped: 0, ignored: 0, sets: {}};
   const cache = {};
   for (const r of rows) {
     const get = n => (col(n) >= 0 ? r[col(n)] : '');
     const key = get('key').trim(), status = get('status').trim(), text = get('text');
-    const setKey = /^.-.$/.test(key) ? 'dm-season' : /^..$/.test(key) ? 'day-pillar' : null;
-    if (!setKey || !SETS[setKey].items().includes(key) || !['done', 'cut'].includes(status) || !text.trim()) { stats.ignored++; continue; }
+    const setKey = setOf[key];
+    if (!setKey || !['done', 'cut'].includes(status) || !text.trim()) { stats.ignored++; continue; }
     const data = cache[setKey] || (cache[setKey] = readContent(setKey, opts.dir));
     if (data[key] && !opts.force) { stats.skipped++; continue; }
     const num = n => (get(n) === '' ? 0 : Number(get(n)) || 0);

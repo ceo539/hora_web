@@ -1,6 +1,8 @@
-// หน้าแรก: ตั้งดวงในเบราว์เซอร์ด้วย HoraLib (engine/hora.js) แล้วดึงคำอ่านพื้นดวงที่ตรงกับดวงมาแสดง
+// หน้าแรก: ตั้งดวงในเบราว์เซอร์ด้วย HoraLib (engine/hora.js) แล้วดึงชิ้นคำอ่านที่ตรงกับดวงมาประกอบเป็นคำอ่านเฉพาะบุคคล
+// ชิ้นไหนตรงกับดวง = HoraLib().libraryKeys() (libChartKeys_ ของ hora) · ข้อความอยู่ที่ data/<set>/<slug>.json
 // ข้อมูลวันเกิดไม่ถูกส่งไปไหน — จำค่าที่กรอกล่าสุดไว้ในเบราว์เซอร์นี้เท่านั้น (localStorage)
 import {escapeHtml as esc, renderMd} from './md.js';
+import {dataUrl} from './slug.js';
 
 const STORE = 'hora_web:last';
 const form = document.getElementById('f');
@@ -12,12 +14,23 @@ const store = {
   set(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch {} }
 };
 
+// กลุ่มของคำอ่านบนหน้า (ลำดับการแสดง) · open = เปิดไว้ตั้งแต่แรก
+const GROUPS = [
+  {title: 'พื้นดวง', sets: ['dm', 'dm-season', 'day-pillar'], open: true},
+  {title: 'ธาตุเสริม · ธาตุที่ต้องระวัง', sets: ['yongshen']},
+  {title: '十神 ในแต่ละเสา', sets: ['god-pos']},
+  {title: 'ดาวพิเศษ (神煞)', sets: ['shensha']},
+  {title: 'ฮะ · ชง · ไห่ · เฮ้ง · พัว ในดวง', sets: ['inter']},
+  {title: 'ธาตุชีวิต (納音) ปีเกิด', sets: ['nayin']},
+  {title: 'วัยจร (大運) ตอนนี้', sets: ['luck']},
+  {title: 'ดวงปีนี้ (流年)', sets: ['flow-year']}
+];
+
 const dataCache = {};
-async function loadSet(set) {
-  if (!dataCache[set]) {
-    dataCache[set] = fetch('data/' + set + '.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-  }
-  return dataCache[set];
+function loadOne(set, key) {
+  const url = dataUrl(set, key);
+  if (!dataCache[url]) dataCache[url] = fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return dataCache[url];
 }
 
 function pillarCell(label, p, show) {
@@ -38,11 +51,23 @@ function elemBars(chart) {
     `<div class="bar"><span>${esc(e.elemTh)}</span><i class="el-${ELEM_CLASS[e.elem]}" style="width:${Math.max(2, e.pct)}%"></i><b>${e.pct}%</b></div>`).join('') + '</div>';
 }
 
-async function readingBlock(set, key, heading) {
-  const data = await loadSet(set);
-  const e = data[key];
-  if (!e) return `<section class="card reading"><h2>${esc(heading)}</h2><p class="muted">คำอ่านชุดนี้กำลังจัดทำ</p></section>`;
-  return `<section class="card reading"><h2>${esc(heading)}</h2><p class="muted">${esc(e.title)}</p>${renderMd(e.text)}<p><a href="${esc(e.url)}">เปิดหน้าคำอ่านนี้ ›</a></p></section>`;
+function readingHtml(e, open) {
+  return `<details class="card reading"${open ? ' open' : ''}><summary>${esc(e.title)}</summary><div class="body">${renderMd(e.text)}<p><a href="${esc(e.url)}">เปิดหน้าคำอ่านนี้ ›</a></p></div></details>`;
+}
+
+// ประกอบคำอ่านทั้งหมดของดวง: ดึงเฉพาะชิ้นที่ตรงกับดวง (ชิ้นที่ยังไม่มีข้อความ = นับเป็น "กำลังจัดทำ")
+async function readingsHtml(keys) {
+  const got = await Promise.all(keys.map(k => loadOne(k.set, k.key).then(e => ({...k, e}))));
+  let missing = 0;
+  const parts = GROUPS.map(g => {
+    const items = got.filter(x => g.sets.includes(x.set));
+    const have = items.filter(x => x.e);
+    missing += items.length - have.length;
+    if (!have.length) return '';
+    return `<section class="group"><h2>${esc(g.title)}</h2>${have.map((x, i) => readingHtml(x.e, g.open || i === 0 && have.length === 1)).join('')}</section>`;
+  }).join('');
+  return (parts || '<p class="muted">คำอ่านกำลังจัดทำ</p>') +
+    (missing ? `<p class="muted">อีก ${missing} หัวข้อที่ตรงกับดวงนี้กำลังจัดทำ</p>` : '');
 }
 
 async function show(v) {
@@ -55,7 +80,6 @@ async function show(v) {
     return;
   }
   const P = chart.pillars, dm = chart.dayMaster, timeKnown = chart.person.timeKnown;
-  const dmKey = P.day.stem + '-' + P.month.branch;
   out.innerHTML = `
 <div class="pillars">${pillarCell('ยาม 時', P.hour, timeKnown)}${pillarCell('วัน 日', P.day, true)}${pillarCell('เดือน 月', P.month, true)}${pillarCell('ปี 年', P.year, true)}</div>
 <div class="summary">
@@ -66,11 +90,8 @@ ${elemBars(chart)}
 ${timeKnown ? '' : '<p class="muted">ไม่ทราบเวลาเกิด: ไม่แสดงเสายาม และสัดส่วนธาตุ/ความแข็งอ่อนอาจคลาดเคลื่อน</p>'}
 </div>
 <div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>`;
-  const blocks = await Promise.all([
-    readingBlock('dm-season', dmKey, 'ธาตุตัวเอง × ฤดูเกิด (日主 ' + P.day.stem + ' เดือน ' + P.month.branch + ')'),
-    readingBlock('day-pillar', P.day.jiazi, 'เสาวันเกิด (日柱 ' + P.day.jiazi + ')')
-  ]);
-  document.getElementById('readings').innerHTML = blocks.join('');
+  const keys = window.HoraLib().libraryKeys(chart, new Date().getFullYear());
+  document.getElementById('readings').innerHTML = await readingsHtml(keys);
 }
 
 form.notime.addEventListener('change', () => { form.time.disabled = form.notime.checked; });

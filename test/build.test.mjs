@@ -7,15 +7,32 @@ import path from 'node:path';
 import {build} from '../tools/build.mjs';
 import {writeContent, slugOf} from '../tools/lib.mjs';
 
-test('slug ไม่ซ้ำกันทั้ง 180 ชุด', async () => {
-  const {loadHora} = await import('../tools/lib.mjs');
-  const S = loadHora().get('LIB_SETS');
-  const all = [...S['dm-season'].items(), ...S['day-pillar'].items()].map(slugOf);
-  assert.equal(new Set(all.slice(0, 120)).size, 120);
-  assert.equal(new Set(all.slice(120)).size, 60);
+test('ชุดตรงกับ hora (LIB_ORDER · 納音) · slug ไม่ซ้ำในแต่ละชุด ครบ 1,464 ชิ้น', async () => {
+  const {loadHora, SET_ORDER, SETS} = await import('../tools/lib.mjs');
+  const {NAYIN_ORDER, SET_DIRS} = await import('../site/slug.js');
+  const h = loadHora(), S = h.get('LIB_SETS');
+  assert.deepEqual(SET_ORDER, [...h.get('LIB_ORDER')]);
+  assert.deepEqual(NAYIN_ORDER, [...h.get('NAYIN_NAMES').map(x => x[0])]);
+  assert.equal(new Set(Object.values(SET_DIRS)).size, SET_ORDER.length, 'โฟลเดอร์ไม่ซ้ำ');
+  let total = 0;
+  for (const s of SET_ORDER) {
+    const items = S[s].items(), slugs = items.map(k => slugOf(k, s));
+    total += items.length;
+    assert.equal(new Set(slugs).size, items.length, s);
+    slugs.forEach(x => assert.match(x, /^[a-z0-9-]+$/, s + ' ' + x));
+    assert.ok(SETS[s].dir && SETS[s].label && SETS[s].labelTh, s);
+  }
+  assert.equal(total, 1464);
   assert.equal(slugOf('戊-午'), 'wu-wu');
   assert.equal(slugOf('甲子'), 'jia-zi');
+  assert.equal(slugOf('流年:甲@丙午', 'flow-year'), 'jia-bing-wu');
+  assert.equal(slugOf('沖:子午@年日', 'inter'), 'chong-zi-wu-year-day');
+  assert.equal(slugOf('三合:申子辰', 'inter'), 'san-he-shen-zi-chen');
+  assert.equal(slugOf('海中金', 'nayin'), 'jia-zi-yi-chou');
+  assert.equal(slugOf('เลข09', 'phone'), '09');
+  assert.equal(slugOf('大運:正官@20', 'luck'), 'zheng-guan-20');
   assert.throws(() => slugOf('xx'));
+  assert.throws(() => slugOf('甲', 'nope'));
 });
 
 test('build: หน้าคำอ่านเฉพาะชุดที่มีข้อความ · escape · ลิงก์สัมพัทธ์ · sitemap', () => {
@@ -26,9 +43,14 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
     '甲-卯': {title: 'ยังไม่มีข้อความ', status: 'done', text: ''}
   }, [], content);
   writeContent('day-pillar', {'甲子': {title: '日柱 甲子', status: 'cut', text: 'คำอ่าน', facts: ''}}, [], content);
+  writeContent('flow-year', {'流年:甲@丙午': {title: 'ปี 丙午 สำหรับ日主 甲', status: 'done', text: 'ปีนี้', facts: ''}}, [], content);
   const r = build({out, contentDir: content, siteUrl: 'https://example.test/hora'});
-  assert.deepEqual(r.counts, {'dm-season': 1, 'day-pillar': 1});
-  assert.equal(r.pages, 3);
+  assert.equal(r.counts['dm-season'], 1);
+  assert.equal(r.counts['day-pillar'], 1);
+  assert.equal(r.counts['flow-year'], 1);
+  assert.equal(r.counts.inter, 0);
+  assert.equal(r.totals['flow-year'], 600);
+  assert.equal(r.pages, 7, 'หน้าแรก + สารบัญ 3 ชุดที่มีคำอ่าน + 3 หน้าคำอ่าน');
 
   const page = fs.readFileSync(path.join(out, 'day-master/jia-yin/index.html'), 'utf8');
   assert.match(page, /<h1>日主 甲 เกิดเดือน 寅<\/h1>/);
@@ -48,13 +70,25 @@ test('build: หน้าคำอ่านเฉพาะชุดที่ม�
   assert.match(home, /1\/120/);
   assert.doesNotMatch(home, /name="system"/, 'ใช้ระบบคำนวณเดียว ไม่มีตัวเลือก');
   assert.doesNotMatch(home, /majo/);
-  const data = JSON.parse(fs.readFileSync(path.join(out, 'data/dm-season.json'), 'utf8'));
-  assert.deepEqual(Object.keys(data), ['甲-寅']);
-  assert.equal(data['甲-寅'].url, 'day-master/jia-yin/');
-  assert.equal(data['甲-寅'].facts, undefined);
+  assert.match(home, /href="year-forecast\/"/, 'ลิงก์สารบัญชุดอื่น');
+  assert.match(home, /1\/600/);
+  const data = JSON.parse(fs.readFileSync(path.join(out, 'data/dm-season/jia-yin.json'), 'utf8'));
+  assert.equal(data.url, 'day-master/jia-yin/');
+  assert.equal(data.facts, undefined);
+  assert.deepEqual(fs.readdirSync(path.join(out, 'data/dm-season')), ['jia-yin.json']);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'data/flow-year/jia-bing-wu.json'), 'utf8')).text, 'ปีนี้');
+
+  const fy = fs.readFileSync(path.join(out, 'year-forecast/jia-bing-wu/index.html'), 'utf8');
+  assert.match(fy, /<a href="\.\.\/">流年<\/a>/, 'breadcrumb ไปสารบัญชุด');
+  const idx = fs.readFileSync(path.join(out, 'year-forecast/index.html'), 'utf8');
+  assert.match(idx, /<a href="jia-bing-wu\/">ปี 丙午 สำหรับ日主 甲<\/a>/);
+  assert.match(idx, /<li class="muted">ปี 甲子/, 'ชิ้นที่ยังไม่มีคำอ่านแสดงจาง ๆ');
+  assert.match(idx, /มีคำอ่านแล้ว 1 จาก 600 ชิ้น/);
+  assert.ok(fs.existsSync(path.join(out, 'interactions/index.html')), 'สารบัญชุดว่างก็สร้าง');
 
   const sm = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
-  assert.equal((sm.match(/<loc>/g) || []).length, 3);
+  assert.equal((sm.match(/<loc>/g) || []).length, 7);
+  assert.doesNotMatch(sm, /interactions/, 'สารบัญที่ยังว่างไม่อยู่ใน sitemap');
   assert.match(fs.readFileSync(path.join(out, '404.html'), 'utf8'), /href="https:\/\/example\.test\/hora\/style\.css"/);
-  for (const f of ['app.js', 'md.js', 'style.css', 'engine/hora.js', 'robots.txt', '.nojekyll']) assert.ok(fs.existsSync(path.join(out, f)), f);
+  for (const f of ['app.js', 'md.js', 'slug.js', 'style.css', 'engine/hora.js', 'robots.txt', '.nojekyll']) assert.ok(fs.existsSync(path.join(out, f)), f);
 });

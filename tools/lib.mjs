@@ -3,11 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {slugOf, pageUrl, dataUrl, SET_DIRS} from '../site/slug.js';
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-// แกนคำนวณจาก hora — library.js ใช้เฉพาะตอนสร้างคำอ่าน (ข้อเท็จจริง + prompt) ไม่ส่งขึ้นหน้าเว็บ
-export const VENDOR_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js', 'library.js'];
-export const ENGINE_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js'];
+// แกนคำนวณจาก hora — library.js = รายการ/ข้อเท็จจริง/prompt ของคลังคำอ่าน (หน้าเว็บใช้แค่ libChartKeys_ หาชิ้นที่ตรงกับดวง)
+// phone.js ใช้เฉพาะตอนสร้างคำอ่านชุดคู่เลขเบอร์ (ไม่ส่งขึ้นหน้าเว็บ)
+export const VENDOR_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js', 'library.js', 'phone.js'];
+export const ENGINE_FILES = ['solar.js', 'code.js', 'analysis.js', 'api.js', 'library.js'];
 
 const vendorPath = f => path.join(ROOT, 'vendor', 'hora', f);
 export const horaCommit = () => fs.readFileSync(vendorPath('HORA_COMMIT'), 'utf8').trim();
@@ -24,24 +26,29 @@ export function browserBundle() {
   const parts = ENGINE_FILES.map(f => '// ═══ hora/src/' + f + ' ═══\n' + fs.readFileSync(vendorPath(f), 'utf8').replace(/\s+$/, ''));
   return '/* ตัวคำนวณดวง — สร้างจาก ceo539/hora ' + horaCommit() + ' · ห้ามแก้ไฟล์นี้ด้วยมือ (แก้ที่ hora แล้ว sync) */\n' +
     'function HoraLib(){\n  if (HoraLib.api_) return HoraLib.api_;\n  HoraLib.api_ = (function(){\n' +
-    parts.join('\n\n') + '\n\n    return Object.freeze(horaPublicApi_());\n  })();\n  return HoraLib.api_;\n}\n';
+    parts.join('\n\n') + '\n\n    // libraryKeys(chart, ปี ค.ศ.) → ชิ้นคำอ่านที่ตรงกับดวง [{set, key, why}]\n' +
+    '    return Object.freeze(Object.assign({}, horaPublicApi_(), {libraryKeys: libChartKeys_}));\n  })();\n  return HoraLib.api_;\n}\n';
 }
 
-// ---------- ชุดคำอ่าน ----------
+// ---------- ชุดคำอ่าน (ลำดับตรงกับ LIB_ORDER ของ hora — test/build.test.mjs ตรวจ) ----------
 export const SETS = {
-  'dm-season': {dir: 'day-master', label: '日主 × 月令', labelTh: 'ธาตุตัวเอง × ฤดูเกิด'},
-  'day-pillar': {dir: 'day-pillar', label: '日柱', labelTh: 'เสาวันเกิด'}
+  'dm-season': {label: '日主 × 月令', labelTh: 'ธาตุตัวเอง × ฤดูเกิด'},
+  'day-pillar': {label: '日柱', labelTh: 'เสาวันเกิด'},
+  'dm': {label: '日主', labelTh: 'ธาตุตัวเอง 10 แบบ'},
+  'god-pos': {label: '十神 × 宮位', labelTh: 'ดาว十神ในแต่ละเสา'},
+  'yongshen': {label: '用神 · 忌神', labelTh: 'ธาตุเสริม · ธาตุที่ต้องระวัง'},
+  'nayin': {label: '納音', labelTh: 'ธาตุชีวิตตามปีเกิด'},
+  'shensha': {label: '神煞', labelTh: 'ดาวพิเศษในแต่ละเสา'},
+  'inter': {label: '刑沖合害', labelTh: 'ฮะ ชง ไห่ เฮ้ง พัว ระหว่างเสา'},
+  'luck': {label: '大運', labelTh: 'วัยจร 10 ปี × 十神'},
+  'compat-dm': {label: '日主 × 日主', labelTh: 'ความเข้ากันตามธาตุตัวเอง'},
+  'compat-zod': {label: '生肖', labelTh: 'ความเข้ากันตามปีนักษัตร'},
+  'phone': {label: '號碼', labelTh: 'คู่เลขเบอร์โทร'},
+  'flow-year': {label: '流年', labelTh: 'ดวงปีจรตามธาตุตัวเอง'}
 };
-export const SET_ORDER = ['dm-season', 'day-pillar'];
-
-// slug ภาษาอังกฤษ (พินอิน) ใช้ทำ URL — 戊 = wu (ก้าน) / 午 = wu (ราศี) ไม่ชนกันเพราะอยู่คนละตำแหน่ง
-const STEM_PY = {'甲': 'jia', '乙': 'yi', '丙': 'bing', '丁': 'ding', '戊': 'wu', '己': 'ji', '庚': 'geng', '辛': 'xin', '壬': 'ren', '癸': 'gui'};
-const BRANCH_PY = {'子': 'zi', '丑': 'chou', '寅': 'yin', '卯': 'mao', '辰': 'chen', '巳': 'si', '午': 'wu', '未': 'wei', '申': 'shen', '酉': 'you', '戌': 'xu', '亥': 'hai'};
-export function slugOf(key) {
-  const [s, b] = key.includes('-') ? key.split('-') : [key[0], key[1]];
-  if (!STEM_PY[s] || !BRANCH_PY[b]) throw new Error('key ไม่ถูกต้อง: ' + key);
-  return STEM_PY[s] + '-' + BRANCH_PY[b];
-}
+Object.keys(SETS).forEach(k => { SETS[k].dir = SET_DIRS[k]; });
+export const SET_ORDER = Object.keys(SETS);
+export {slugOf, pageUrl, dataUrl};
 
 // ---------- ไฟล์คำอ่าน content/<set>.json = {key: entry} ----------
 export const contentPath = (set, dir = path.join(ROOT, 'content')) => path.join(dir, set + '.json');

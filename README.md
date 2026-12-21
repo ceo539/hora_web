@@ -1,6 +1,6 @@
 # ซินแสหมู — เว็บดูดวงจีน 八字 (สาธารณะ)
 
-เว็บนิ่งบน **GitHub Pages** · ตั้งดวงสี่เสาในเบราว์เซอร์ของผู้ใช้ (ไม่มีเซิร์ฟเวอร์ ไม่ส่งข้อมูลวันเกิดออกไปไหน) พร้อม **คลังคำอ่านพื้นดวง** ที่สร้างล่วงหน้าด้วย Local AI
+เว็บนิ่งบน **GitHub Pages** · ตั้งดวงสี่เสาในเบราว์เซอร์ของผู้ใช้ (ไม่มีเซิร์ฟเวอร์ ไม่ส่งข้อมูลวันเกิดออกไปไหน) พร้อม **คลังคำอ่าน 1,464 ชิ้น** ที่สร้างล่วงหน้าด้วย Local AI แล้วประกอบเป็นคำอ่านเฉพาะดวงของแต่ละคน
 
 - แกนคำนวณมาจาก [`ceo539/hora`](https://github.com/ceo539/hora) (โปรแกรมดูดวงส่วนตัวบน Apps Script) — ไม่เขียนซ้ำ ใช้ไฟล์ชุดเดียวกัน → ผลตรงกันเสมอ
 - คำอ่านเก็บเป็นไฟล์ใน `content/` → ตรวจ/แก้ผ่าน git ได้ ทุก push เข้า `main` ขึ้นเว็บเอง
@@ -8,9 +8,9 @@
 ## โครงสร้าง
 
 ```
-vendor/hora/        แกนคำนวณจาก hora (solar · code · analysis · api · library) — ห้ามแก้ด้วยมือ ใช้ npm run sync-hora
-site/               ไฟล์หน้าเว็บ: app.js (ตั้งดวง + แสดงคำอ่าน) · md.js (Markdown → HTML ปลอดภัย) · style.css
-content/            คำอ่าน: dm-season.json (日主×月令 120) · day-pillar.json (日柱 60)
+vendor/hora/        แกนคำนวณจาก hora (solar · code · analysis · api · library · phone) — ห้ามแก้ด้วยมือ ใช้ npm run sync-hora
+site/               ไฟล์หน้าเว็บ: app.js (ตั้งดวง + ประกอบคำอ่าน) · md.js (Markdown → HTML ปลอดภัย) · slug.js (ที่อยู่หน้า) · style.css
+content/            คำอ่าน <ชุด>.json — 13 ชุด (ดูตารางด้านล่าง)
 tools/
   build.mjs         สร้าง dist/ (หน้าแรก + หน้าคำอ่านทีละชุด + sitemap) — หน้าแรก/หน้า SEO เป็น HTML จริง
   generate.mjs      สร้างคำอ่านที่ยังขาดด้วย Local AI (รันบนเครื่องที่มี vLLM)
@@ -19,6 +19,26 @@ tools/
   serve.mjs         เปิด dist/ บนเครื่อง
 test/               node --test (ไม่ต้องติดตั้งอะไร · Node ≥ 20)
 ```
+
+## ชุดคำอ่าน
+
+| ชุด | จำนวน | หน้าเว็บ | หน้าแรกใช้เมื่อ |
+|---|---|---|---|
+| `dm-season` 日主×月令 | 120 | `/day-master/` | ทุกดวง |
+| `day-pillar` 日柱 | 60 | `/day-pillar/` | ทุกดวง |
+| `dm` 日主 | 10 | `/day-stem/` | ทุกดวง |
+| `god-pos` 十神×ตำแหน่งเสา | 40 | `/ten-gods/` | 十神 ของแต่ละเสา |
+| `yongshen` 用神/忌神 | 10 | `/useful-element/` | ธาตุเสริม/ระวังของดวง |
+| `nayin` 納音 | 30 | `/nayin/` | 納音ปีเกิด |
+| `shensha` 神煞×ตำแหน่ง | 49 | `/stars/` | ดาวที่พบในดวง |
+| `inter` 刑沖合害×คู่เสา | 272 | `/interactions/` | ฮะ/ชง/ไห่/เฮ้ง/พัว ที่มีในดวง |
+| `luck` 大運×十神×ช่วงวัย | 40 | `/luck-pillar/` | วัยจรปัจจุบัน |
+| `compat-dm` 日主×日主 | 100 | `/match-day-master/` | (หน้าอ่านอย่างเดียว) |
+| `compat-zod` ปีนักษัตร | 78 | `/match-zodiac/` | (หน้าอ่านอย่างเดียว) |
+| `phone` คู่เลขเบอร์ | 55 | `/phone-pair/` | (หน้าอ่านอย่างเดียว) |
+| `flow-year` 流年 日主×ปี | 600 | `/year-forecast/` | ปีปัจจุบัน |
+
+รายการ/ข้อเท็จจริง/prompt ของทุกชุดอยู่ที่ `hora/src/library.js` (`LIB_SETS`) และชิ้นที่ตรงกับดวงหนึ่งหาด้วย `libChartKeys_` (ในเบราว์เซอร์ = `HoraLib().libraryKeys(chart, ปี)`) — เพิ่ม/แก้ชุดที่ hora แล้ว sync
 
 ## ใช้งาน
 
@@ -33,6 +53,7 @@ npm run dev                    # build + เปิด http://localhost:8080/
 git pull
 LOCAL_LLM_URL=http://localhost:8000 node tools/generate.mjs              # ทำทุกชิ้นที่ยังขาด (หยุดกลางทางแล้วรันใหม่ได้)
 node tools/generate.mjs --set day-pillar --limit 10                      # ทีละชุด/จำกัดจำนวน
+node tools/generate.mjs --set dm,yongshen,flow-year                      # หลายชุด (ลำดับตามที่ระบุ)
 node tools/generate.mjs --redo 甲-寅                                     # สร้างชิ้นนี้ใหม่
 git add content && git commit -m "คำอ่านเพิ่ม" && git push               # เว็บอัปเดตเอง
 ```
@@ -43,7 +64,7 @@ git add content && git commit -m "คำอ่านเพิ่ม" && git push
 
 ### นำคำอ่านจากชีตของ hora
 
-ชีต "ซินแสหมู — คลังคำอ่านพื้นดวง" → เลือกแท็บ → ไฟล์ → ดาวน์โหลด → CSV (ทีละแท็บ) แล้ว
+ชีต "ซินแสหมู — คลังคำอ่านพื้นดวง" → เลือกแท็บ → ไฟล์ → ดาวน์โหลด → CSV (ทีละแท็บ · ชุดดูจาก key เอง) แล้ว
 
 ```bash
 node tools/import-csv.mjs ~/Downloads/*.csv          # เพิ่มเฉพาะชิ้นที่ยังไม่มี · --force = ทับของเดิม

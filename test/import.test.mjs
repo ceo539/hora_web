@@ -38,3 +38,17 @@ test('รับเฉพาะ done/cut ที่มีข้อความ · 
 
   assert.throws(() => importCsv('a,b\n1,2', {dir}), /ไม่มีคอลัมน์ key/);
 });
+
+test('ชุดโมดูล: แยกชุดจาก key ได้ทุกชุด (流年 · คู่เลข · 刑沖合害)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hora-web-'));
+  const csv = [HEAD,
+    '流年:甲@丙午,ปี,done,ปีนี้ดี,base,1,1,0,1,1,,,,',
+    'เลข26,คู่เลข,done,คู่ดี,base,1,1,0,1,1,,,,',
+    '沖:子午@年日,ชง,done,ปะทะ,base,1,1,0,1,1,,,,',
+    '沖:子子@年日,ไม่มีจริง,done,x,,,,,,,,,,'].join('\n');
+  const s = importCsv(csv, {dir});
+  assert.deepEqual({...s.sets}, {'flow-year': 1, phone: 1, inter: 1});
+  assert.equal(s.ignored, 1);
+  assert.equal(readContent('phone', dir)['เลข26'].text, 'คู่ดี');
+  assert.match(readContent('flow-year', dir)['流年:甲@丙午'].facts, /食神/);
+});

@@ -134,7 +134,7 @@ const TH_MONTHS_SHORT = ['มค','กพ','มีค','เมย','พค','ม
 const TH_MONTHS_NAMES = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
 // วันตัดเดือน/ปี (節氣) คำนวณจริงจากตำแหน่งดวงอาทิตย์ใน solar.js (เดิมเป็นตารางวันตายตัว คลาดได้ ±1 วัน):
-//   ระบบมาตรฐาน ใช้ 節 (小寒 立春 驚蟄 …) · ระบบตัดเดือนที่ 中氣 ใช้ 中氣 (大寒 雨水 春分 …) · ปีเปลี่ยนที่ 立春 ทั้ง 2 ระบบ
+//   ระบบมาตรฐาน ใช้ 節 (小寒 立春 驚蟄 …) · ระบบ 中氣 ใช้ 中氣 (大寒 雨水 春分 …) · ปีเปลี่ยนที่ 立春 ทั้ง 2 ระบบ
 function monthBoundaryKind_(system){ return system === 'standard' ? '節' : '中'; }
 // ขณะ 立春 (ลองจิจูดดวงอาทิตย์ 315°) ของปี ค.ศ. y — อ่านจาก cache ของ solarTerms
 function lichunInstant_(y){ return solarTerms(y).find(t => t.lon === 315).date; }
@@ -222,7 +222,7 @@ function pillarHour(date, dStem, system){
     if (tm>=23*60||tm<60) br='子';
     else {const idx = Math.floor((tm-60)/120)+1; br = BRANCH[idx];}
   } else {
-    // ระบบตัดเดือนที่ 中氣: 子=0-2, 丑=2-4, 寅=4-6, ...
+    // ระบบ 中氣: 子=0-2, 丑=2-4, 寅=4-6, ...
     br = BRANCH[Math.floor(h/2)];
   }
   const map = {'甲':'甲','己':'甲','乙':'丙','庚':'丙','丙':'戊','辛':'戊','丁':'庚','壬':'庚','戊':'壬','癸':'壬'};
@@ -257,7 +257,7 @@ function calcLuckPillars(birthDate, gender, yearStem, monthPillar, system){
     const pb = boundaryBefore(birthDate, kind);
     days = Math.round((dayKey(birthDate) - dayKey(pb.date)) / 86400000);
   }
-  // ระบบตัดเดือนที่ 中氣 ปัดขึ้น (ceiling), มาตรฐาน ปัดปกติ (round)
+  // ระบบ 中氣 ปัดขึ้น (ceiling), มาตรฐาน ปัดปกติ (round)
   const startAge = system === 'standard' ? Math.max(1, Math.round(days/3)) : Math.max(1, Math.ceil(days/3));
 
   let baseIdx = 0;
@@ -393,7 +393,7 @@ function getHourList(natal, centerYMDH, count){
   const sys = natal.system;
   const result = [];
   let h0 = centerYMDH[3];
-  // ระบบตัดเดือนที่ 中氣: บล็อก 0,2,4,...,22; มาตรฐาน: บล็อก 23,1,3,...,21
+  // ระบบ 中氣: บล็อก 0,2,4,...,22; มาตรฐาน: บล็อก 23,1,3,...,21
   let blockStart;
   if (sys === 'standard'){
     if (h0===23||h0<1) blockStart = 23;
@@ -821,7 +821,7 @@ function findLuckyDays(input, granularity, startISO, endISO){
 
 // ฤกษ์ยามซาฮะ: 12 ยามของวันที่ระบุ (YYYY-MM-DD, ว่าง = วันนี้) คืนครบทุกยามรวมยามปกติ
 // (ต่างจาก findLuckyDays ที่คืนเฉพาะยามเด่น) — ใช้ทั้งการ์ดซาฮะบนหน้าเว็บและรายงาน Telegram
-// ระบบตัดเดือนที่ 中氣: ยาม 子 แรก = 00:00–02:00 ของวันนั้น · ระบบมาตรฐาน: ยาม 子 แรก = 23:00 คืนก่อน – 01:00
+// ระบบ 中氣: ยาม 子 แรก = 00:00–02:00 ของวันนั้น · ระบบมาตรฐาน: ยาม 子 แรก = 23:00 คืนก่อน – 01:00
 // 12 บล็อกยามของวัน day (Date เที่ยงคืนเวลาไทย) ตามระบบ system — ยังไม่ให้คะแนน (ยังมี date อยู่)
 function sahaBlocks_(natal, gender, day, system){
   const start = system === 'standard' ? new Date(day.getTime() - 3600*1000) : day;
@@ -900,7 +900,11 @@ function getAppVersion(){
   return {api: HORA_API_VERSION, build: b ? String(b.id || '') : '', stamp: b ? String(b.stamp || '') : ''};
 }
 
-function doGet(){
+function doGet(e){
+  // ?aistats=1 → ตัวเลขนับของตัวตรวจ 十神 (ตัวเลขรวมรายวันเท่านั้น ไม่มีข้อมูลลูกค้า)
+  if (e && e.parameter && e.parameter.aistats){
+    return ContentService.createTextOutput(JSON.stringify(getAICheckStats())).setMimeType(ContentService.MimeType.JSON);
+  }
   // สร้าง trigger อัตโนมัติ (ถ้ายังไม่มี)
   ensureDailyTrigger_();
   return HtmlService.createHtmlOutputFromFile('index')
@@ -1610,19 +1614,70 @@ function aiGodCheck_(text, dayStem){
 function callAIChecked_(prompt, dayStem){
   const first = callAI_(prompt);
   const errs = aiGodCheck_(first, dayStem);
-  if (!errs.length) return first;
+  if (!errs.length){ aiCheckStatsBump_({checked: 1}); return first; }
   const fix = errs.slice(0, 12).map(function(e){
     return '- "' + e.quote + '" ผิด: ' + e.token + ' ของดวงนี้คือ ' + e.expected.map(function(k){ return k + ' (' + godTh(k) + ')'; }).join(' / ') + ' ไม่ใช่ ' + e.god;
   }).join('\n');
   const retry = prompt + '\n\n━━━ แก้ไขร่างก่อนหน้า ━━━\n' +
     'ร่างคำตอบก่อนหน้าจับคู่ 十神 ผิดตามรายการนี้:\n' + fix + '\n' +
     'โปรดเขียนคำตอบใหม่ทั้งหมดตามคำสั่งเดิม ใช้ 十神 ตามข้อมูลที่ให้ไว้ข้างบนเท่านั้น และห้ามอ้างว่าเคยมีร่างก่อนหน้า';
+  let second;
   try {
-    const second = callAI_(retry);
-    return aiGodCheck_(second, dayStem).length < errs.length ? second : first;
+    second = callAI_(retry);
   } catch (e){
+    aiCheckStatsBump_({checked: 1, flagged: 1, retried: 1, retryFailed: 1, wrongFirst: errs.length, wrongFinal: errs.length});
     return first;
   }
+  const errs2 = aiGodCheck_(second, dayStem).length;
+  const useSecond = errs2 < errs.length;
+  aiCheckStatsBump_({checked: 1, flagged: 1, retried: 1, improved: useSecond ? 1 : 0,
+    wrongFirst: errs.length, wrongFinal: useSecond ? errs2 : errs.length});
+  return useSecond ? second : first;
+}
+
+// ---------- ตัวนับของตัวตรวจ 十神 (Script Property AI_CHECK_STATS · เก็บ 60 วันล่าสุด · ตัวเลขล้วน) ----------
+// checked = คำตอบที่ตรวจ · flagged = พบ 十神 ผิด · retried = เรียก AI เขียนใหม่ · improved = ใช้คำตอบที่เขียนใหม่
+// retryFailed = เรียกเขียนใหม่แล้วล้ม · wrongFirst / wrongFinal = จำนวนจุดผิด ก่อนแก้ / ในคำตอบที่ส่งจริง
+const AI_CHECK_STATS_KEY = 'AI_CHECK_STATS';
+const AI_CHECK_STATS_FIELDS = ['checked', 'flagged', 'retried', 'improved', 'retryFailed', 'wrongFirst', 'wrongFinal'];
+
+function aiCheckStatsRead_(){
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(AI_CHECK_STATS_KEY) || '{}') || {}; }
+  catch (e){ return {}; }
+}
+
+// นับเพิ่ม (ล้มเงียบ ๆ — ตัวนับห้ามทำให้คำอ่านดวงล้ม) · ใช้ LockService กันนับทับกันเมื่อมีหลายคำขอพร้อมกัน
+function aiCheckStatsBump_(delta){
+  let lock = null;
+  try {
+    if (typeof LockService !== 'undefined'){ lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) lock = null; }
+    const now = bkkNow();
+    const day = bkkY(now) + '-' + String(bkkM(now) + 1).padStart(2, '0') + '-' + String(bkkD(now)).padStart(2, '0');
+    const s = aiCheckStatsRead_();
+    const row = s[day] || {};
+    AI_CHECK_STATS_FIELDS.forEach(function(f){ row[f] = (row[f] || 0) + (delta[f] || 0); });
+    s[day] = row;
+    const keep = {};
+    Object.keys(s).sort().slice(-60).forEach(function(k){ keep[k] = s[k]; });
+    PropertiesService.getScriptProperties().setProperty(AI_CHECK_STATS_KEY, JSON.stringify(keep));
+  } catch (e){
+    // ไม่นับรอบนี้
+  } finally {
+    if (lock) try { lock.releaseLock(); } catch (e2){}
+  }
+}
+
+// อ่านตัวนับ: รายวัน (ใหม่ก่อน) + รวม — เปิดดูได้ที่ <web app>/exec?aistats=1 หรือกด Run ในหน้า editor
+function getAICheckStats(){
+  const s = aiCheckStatsRead_();
+  const total = {};
+  AI_CHECK_STATS_FIELDS.forEach(function(f){ total[f] = 0; });
+  const days = Object.keys(s).sort().reverse().map(function(d){
+    const row = {date: d};
+    AI_CHECK_STATS_FIELDS.forEach(function(f){ row[f] = s[d][f] || 0; total[f] += row[f]; });
+    return row;
+  });
+  return {total: total, days: days};
 }
 
 // ====================== เทียบดวง (Synastry) ======================

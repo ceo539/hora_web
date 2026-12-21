@@ -16,7 +16,7 @@
 //   birthDate  'YYYY-MM-DD' — ปี ค.ศ. (ถ้าปี > 2400 ถือเป็น พ.ศ. และแปลงให้)
 //   birthTime  'HH:mm' — ว่าง/ไม่ส่ง = ไม่ทราบเวลาเกิด → ใช้ 12:00 และ timeKnown = false
 //   gender     'ชาย' | 'หญิง' (รับ 'male'/'female'/'M'/'F' ด้วย) — ไม่ส่ง = 'ชาย' และ genderKnown = false (มีผลแค่ทิศวัยจร)
-//   system     'majo' (ระบบตัดเดือนที่ 中氣 — ค่าเริ่มต้น) | 'standard'
+//   system     'majo' (ระบบ 中氣 — ค่าเริ่มต้น) | 'standard'
 const HORA_API_VERSION = 1;
 const HORA_ELEM_ORDER = ['木','火','土','金','水']; // ลำดับธาตุ 0–4 ที่โปรแกรมอื่นมักใช้เป็นดัชนี
 
