@@ -179,7 +179,7 @@ function homeBody(h, data, counts, totals) {
   ];
   return `
 <section class="slider cover" aria-label="ภาพปก" aria-roledescription="สไลด์">
-<div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img src="cover/${k}.webp" srcset="cover/${k}-s.webp 800w, cover/${k}.webp 1600w" sizes="(min-width: 1100px) 1080px, 100vw" width="1600" height="893" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
+<div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img class="cover-bg" src="cover/${k}-s.webp" alt="" aria-hidden="true"${i ? ' loading="lazy"' : ''}><img src="cover/${k}.webp" srcset="cover/${k}-s.webp 800w, cover/${k}.webp 1600w" sizes="(min-width: 760px) 760px, 100vw" width="1600" height="893" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
 <div class="dots">${covers.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section class="card icons" aria-label="บริการทั้งหมด">
