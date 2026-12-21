@@ -1,7 +1,7 @@
 // หน้าแรก: ตั้งดวงในเบราว์เซอร์ด้วย HoraLib (engine/hora.js) แล้วดึงชิ้นคำอ่านที่ตรงกับดวงมาประกอบเป็นคำอ่านเฉพาะบุคคล
 // ชิ้นไหนตรงกับดวง = HoraLib().libraryKeys() (libChartKeys_ ของ hora) · ข้อความอยู่ที่ data/<set>/<slug>.json
 // ข้อมูลวันเกิดไม่ถูกส่งไปไหน — จำค่าที่กรอกล่าสุดไว้ในเบราว์เซอร์นี้เท่านั้น (localStorage)
-import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, readPerson, fillPerson, wireNoTime} from './ui.js';
+import {esc, ELEM_CLASS, STORE, storage, toPerson, apiError, makeReader, readPerson, fillPerson, wireNoTime, retime} from './ui.js';
 
 const form = document.getElementById('f');
 const out = document.getElementById('out');
@@ -15,10 +15,50 @@ const GROUPS = [
   {title: '十神 ในแต่ละเสา', sets: ['god-pos']},
   {title: 'ดาวพิเศษ (神煞)', sets: ['shensha']},
   {title: 'ฮะ · ชง · ไห่ · เฮ้ง · พัว ในดวง', sets: ['inter']},
-  {title: 'ธาตุชีวิต (納音) ปีเกิด', sets: ['nayin']},
-  {title: 'วัยจร (大運) ตอนนี้', sets: ['luck']},
-  {title: 'ดวงปีนี้ (流年)', sets: ['flow-year']}
+  {title: 'ธาตุชีวิต (納音) ปีเกิด', sets: ['nayin']}
 ];
+// วัยจร (大運) + ปีจร (流年) แยกไปอยู่ส่วน "ดวงรายปี" ที่เลือกปีได้
+const YEAR_SETS = [
+  {title: 'วัยจร (大運) ของปีนั้น', sets: ['luck']},
+  {title: 'ดวงปีจร (流年)', sets: ['flow-year']}
+];
+const YEARS_BACK = 10, YEARS_AHEAD = 30;
+
+// แถบวัยจรทั้งชีวิต: ช่วงอายุ · กะจื้อ · 十神 (ก้านของวัยจรเทียบ日主) — ช่วงของปีที่เลือกเป็นตัวเข้ม
+function luckStrip(chart, birthYear, year) {
+  const age = year - birthYear;
+  return '<div class="luck-strip">' + chart.luck.pillars.map(l =>
+    `<button type="button" class="luck${age >= l.ageStart && age < l.ageEnd ? ' on' : ''}" data-year="${birthYear + l.ageStart}" title="ปี ${birthYear + l.ageStart}–${birthYear + l.ageEnd - 1}">` +
+    `<small>อายุ ${l.ageStart}–${l.ageEnd - 1}</small><span class="zh">${esc(l.jiazi)}</span><small>${esc(l.godTh)}</small></button>`).join('') + '</div>';
+}
+
+// ส่วนดวงรายปี: เลือกปี (หรือกดช่วงวัยจร) → คำอ่าน 大運 + 流年 ของปีนั้น
+function yearSection(chart) {
+  const box = document.getElementById('years');
+  const birthYear = Number(String(chart.person.birthDate).slice(0, 4)), now = new Date().getFullYear();
+  const from = Math.max(birthYear, now - YEARS_BACK), to = now + YEARS_AHEAD;
+  let token = 0;
+  async function render(year) {
+    year = Math.min(to, Math.max(from, year));
+    const my = ++token, age = year - birthYear;
+    const opts = [];
+    for (let y = from; y <= to; y++) opts.push(`<option value="${y}"${y === year ? ' selected' : ''}>${y + 543} (ค.ศ. ${y}) · อายุ ${y - birthYear}${y === now ? ' · ปีนี้' : ''}</option>`);
+    box.innerHTML = `<h2>ดวงรายปี</h2>
+${luckStrip(chart, birthYear, year)}
+<div class="year-pick"><button type="button" data-step="-1" aria-label="ปีก่อนหน้า"${year <= from ? ' disabled' : ''}>‹</button>
+<select aria-label="เลือกปี พ.ศ.">${opts.join('')}</select>
+<button type="button" data-step="1" aria-label="ปีถัดไป"${year >= to ? ' disabled' : ''}>›</button></div>
+${age < chart.luck.startAge ? `<p class="muted">อายุ ${age} ปี ยังไม่เข้าวัยจรแรก (เริ่มอายุ ${esc(chart.luck.startAge)} ปี)</p>` : ''}
+<div class="year-readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>`;
+    box.querySelector('select').addEventListener('change', e => render(Number(e.target.value)));
+    box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => render(year + Number(b.dataset.step))));
+    box.querySelectorAll('[data-year]').forEach(b => b.addEventListener('click', () => render(Math.max(Number(b.dataset.year), Math.min(year, Number(b.dataset.year) + 9)))));
+    const keys = window.HoraLib().libraryKeys(chart, year).map(k => k.set === 'flow-year' ? {...k, map: e => retime(e, year)} : k);
+    const html = await reader.groupsHtml(YEAR_SETS.map(g => ({...g, items: keys.filter(k => g.sets.includes(k.set)), open: true})));
+    if (my === token) box.querySelector('.year-readings').innerHTML = html;   // กดเปลี่ยนปีเร็ว ๆ → แสดงเฉพาะปีล่าสุด
+  }
+  render(now);
+}
 
 function pillarCell(label, p, show) {
   if (!show) return `<div class="pillar unknown"><div class="plabel">${label}</div><div class="stem">?</div><div class="branch">?</div><small>ไม่ทราบเวลา</small></div>`;
@@ -58,8 +98,10 @@ ${elemBars(chart)}
 ${timeKnown ? '' : '<p class="muted">ไม่ทราบเวลาเกิด: ไม่แสดงเสายาม และสัดส่วนธาตุ/ความแข็งอ่อนอาจคลาดเคลื่อน</p>'}
 </div>
 <p class="next">ต่อจากดวงนี้: <a href="match/">ดูดวงคู่กับคนใกล้ชิด ›</a> · <a href="phone/">เทียบเบอร์โทรกับดวง ›</a></p>
-<div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>`;
-  const keys = window.HoraLib().libraryKeys(chart, new Date().getFullYear());
+<div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>
+<section id="years" class="group"></section>`;
+  yearSection(chart);
+  const keys = window.HoraLib().libraryKeys(chart);   // ไม่ส่งปี = เฉพาะพื้นดวง (ไม่รวม 大運/流年)
   document.getElementById('readings').innerHTML = await reader.groupsHtml(GROUPS.map(g => ({...g, items: keys.filter(k => g.sets.includes(k.set))})));
 }
 

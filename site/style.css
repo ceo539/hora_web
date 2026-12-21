@@ -125,3 +125,21 @@ table.pairs { min-width: 0; }
   .roles .bar { grid-template-columns: 5.5em 1fr 2.8em; }
   .roles .bar small { grid-column: 2 / -1; }
 }
+
+/* ดวงรายปี: แถบวัยจร + เลือกปี */
+.luck-strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; margin-top: 10px; }
+.luck-strip .luck { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 6px 8px; line-height: 1.3;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font-weight: 400; }
+.luck-strip .luck .zh { font-size: 1.2rem; }
+.luck-strip .luck small { color: var(--muted); }
+.luck-strip .luck.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.year-pick { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.year-pick select { flex: 1; min-width: 0; max-width: 340px; }
+.year-pick button { padding: 8px 14px; }
+.year-pick button:disabled { opacity: .4; cursor: default; }
+.timeline .years { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.timeline .years > li { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.timeline .years > li.now .yhead b:first-child { color: var(--accent); }
+.yhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.yscore { margin-left: auto; }
+.timeline .years ul { margin: 4px 0 0; padding-left: 1.2em; font-size: .9rem; color: var(--muted); }

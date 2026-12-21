@@ -48,6 +48,21 @@ ${c.interactions.length ? `<details class="facts-box"><summary>จุดที�
 </div>`;
 }
 
+// แนวโน้มความสัมพันธ์รายปี (relationTimeline): คะแนนพื้นฐาน ± ช่วงดวงของแต่ละคน + วัยจรที่กระทบกัน
+const TREND_CLASS = {up: 'good', down: 'bad', flat: ''};
+function timelineHtml(t) {
+  const now = new Date().getFullYear();
+  return `<section class="card timeline">
+<h2>แนวโน้มความสัมพันธ์ 10 ปี</h2>
+<p class="muted">คะแนนพื้นฐาน ${esc(t.base)} ปรับตามวัยจร (大運) และปีจร (流年) ของทั้งสองคนในแต่ละปี</p>
+<ol class="years">${t.years.map(y => `<li${y.year === now ? ' class="now"' : ''}>
+<div class="yhead"><b>${y.year + 543}</b> <span class="zh">${esc(y.annual)}</span> <span class="tag ${TREND_CLASS[y.trend]}">${esc(y.trendTh)}</span> <b class="yscore">${esc(y.score)}</b></div>
+${meter(y.score, y.score >= 60 ? 'bg-wood' : y.score >= 40 ? 'bg-earth' : 'bg-fire')}
+${y.notes.length ? `<ul>${y.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+</li>`).join('')}</ol>
+</section>`;
+}
+
 async function show(a, b) {
   let r;
   try {
@@ -59,7 +74,8 @@ async function show(a, b) {
   }
   const ya = r.a.yearBranch, yb = r.b.yearBranch;
   const zod = BRANCH_ORDER.indexOf(ya) <= BRANCH_ORDER.indexOf(yb) ? ya + '×' + yb : yb + '×' + ya;
-  out.innerHTML = relationHtml(r) + (a.notime || b.notime ? '<p class="muted">มีฝ่ายที่ไม่ทราบเวลาเกิด: ไม่นับเสายามของฝ่ายนั้น ผลเทียบดวงอาจคลาดเคลื่อน</p>' : '') +
+  const t = window.HoraLib().relationTimeline({...toPerson(a), name: 'คุณ'}, {...toPerson(b), name: 'อีกฝ่าย'}, {years: 10});
+  out.innerHTML = relationHtml(r) + timelineHtml(t) + (a.notime || b.notime ? '<p class="muted">มีฝ่ายที่ไม่ทราบเวลาเกิด: ไม่นับเสายามของฝ่ายนั้น ผลเทียบดวงอาจคลาดเคลื่อน</p>' : '') +
     '<div id="readings"><p class="muted">กำลังโหลดคำอ่าน…</p></div>';
   document.getElementById('readings').innerHTML = await reader.groupsHtml([
     {title: 'จากมุมของคุณ', items: [{set: 'compat-dm', key: r.a.dayStem + '>' + r.b.dayStem}], open: true},
