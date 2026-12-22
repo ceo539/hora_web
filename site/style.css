@@ -734,7 +734,16 @@ footer::before { content: ""; position: absolute; left: 20px; right: 20px; top: 
 html, body { overflow-x: clip; }
 .slider.cover { width: 100vw; max-width: none; margin: 0 0 16px calc(50% - 50vw); }
 .cover .slides { border-radius: 0; box-shadow: none; border: 0; }
-.cover-slide { max-height: none; min-height: 0; aspect-ratio: auto; height: min(55.8vw, 380px); position: relative; overflow: hidden; }
-/* ภาพปกเตี้ยลง: แสดงภาพเต็มไม่ตัดข้อความ · ด้านข้างเติมด้วยภาพเดียวกันแบบเบลอ */
-.cover-slide img { position: relative; object-fit: contain; }
-.cover-slide img.cover-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(.55); }
+/* ภาพปกโทนทองครีม (ข้อความอยู่ในภาพ): เห็นครบทั้งภาพ สูงไม่เกิน 440 · ด้านข้างเป็นสีครีมกลืนกับขอบภาพ */
+.cover-slide { aspect-ratio: auto; height: auto; max-height: none; min-height: 0; display: block; position: relative;
+  background: linear-gradient(90deg, #f0ddbd 0%, #f6ead6 50%, #f2e2c9 100%); }
+.cover-slide img.cover-art { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; margin: 0 auto; }
+.cover-slide { overflow: hidden; }
+.cover-slide img.cover-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-height: none; object-fit: cover; filter: blur(30px); }
+.cover-slide img.cover-art { position: relative; }
+/* หัวเว็บ: ลดขนาดโลโก้ลงอีกราว 20% */
+.top { padding-top: 8px; padding-bottom: 8px; }
+.brand .logo { width: 40px; height: 40px; }
+.brand .name { height: 42px; }
+@media (max-width: 440px) { .brand .logo { width: 34px; height: 34px; } .brand .name { height: 36px; } }
+@media (max-width: 360px) { .brand .logo { width: 30px; height: 30px; } .brand .name { height: 32px; } }
