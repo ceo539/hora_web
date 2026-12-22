@@ -23,7 +23,7 @@ import {zhHtml, stemIcon, stemTh, BRANCH_ICON} from '../site/zh.js';
 export const SITE_NAME = 'ซินแสจู — ดูดวงจีนสี่เสา';
 // บริการดวงรายวันทางไลน์: ลิงก์เพิ่มเพื่อนของบัญชีไลน์ทางการ (เช่น https://lin.ee/xxxx) · ว่าง = ปุ่มขึ้น "เปิดรับสมาชิกเร็ว ๆ นี้"
 export const LINE_URL = process.env.LINE_URL || '';
-export const PLAN = {trialDays: 45, price: 49};
+export const PLAN = {trialDays: 45, price: 45};
 // ช่องทางติดต่อ (หน้าติดต่อเรา): แสดงเฉพาะช่องที่ใส่ค่าไว้ · repo สาธารณะ → ใส่เฉพาะข้อมูลที่ตั้งใจเผยแพร่
 export const CONTACT = {
   line: LINE_URL,
@@ -171,15 +171,15 @@ function homeBody(h, data, counts, totals) {
     ['ดูดวงบนเว็บเสียค่าใช้จ่ายไหม', `ไม่เสีย ดูดวงสี่เสา ดวงคู่ เบอร์มงคล และคลังคำอ่านได้ฟรีทุกหน้า ไม่ต้องสมัคร มีค่าบริการเฉพาะดวงรายวันทางไลน์ หลังทดลองฟรี ${PLAN.trialDays} วัน`],
     ['ดวงรายวันทางไลน์ต่างจากดวงทั่วไปอย่างไร', `ดวงรายวันของซินแสจูดูจากดวงของคุณเอง จึงเป็นของคุณคนเดียว ไม่ใช่ดวงเหมารวมตามปีเกิด ทดลองฟรี ${PLAN.trialDays} วัน จากนั้นเดือนละ ${PLAN.price} บาท ยกเลิกได้ทุกเมื่อ`]
   ];
-  // ภาพปก 3 ภาพ: พื้นหลังกว้างไม่มีตัวอักษร (site/cover/*.webp) + ข้อความจริงบนเว็บ (ไม่ถูกตัด อ่านคมทุกจอ) · ไลน์มาก่อนเสมอ
+  // ภาพปก 3 ภาพโทนทองครีม เขียนข้อความไทยในภาพ (site/cover/*.webp) · alt = ข้อความในภาพ · ไลน์มาก่อนเสมอ
   const covers = [
-    ['line', 'line/', 'ดวงรายวันทางไลน์', `ดูดวงรายวันฟรี ${PLAN.trialDays} วัน`, `รู้ล่วงหน้าทุกเช้า จากนั้นเดือนละ ${PLAN.price} บาท`, 'สมัครเลย'],
-    ['chart', '#chart', 'ดูดวงฟรี ไม่ต้องสมัคร', 'รู้ชะตาล่วงหน้า', 'วางแผนชีวิตง่ายขึ้น กรอกวันเกิดรู้ผลทันที', 'เช็กดวงเลย'],
-    ['phone', 'phone/', 'เบอร์มงคล', 'เบอร์มงคล เสริมดวง', 'การงาน การเงิน ความรัก ตามดวงของคุณ', 'เช็กเบอร์ฟรี']
+    ['line', 'line/', `ดูดวงรายวันฟรี ${PLAN.trialDays} วัน ผ่านไลน์ ทุกเช้า ครบ ${PLAN.trialDays} วัน เพียงเดือนละ ${PLAN.price} บาท สมัครเลย`],
+    ['chart', '#chart', 'ดูดวงวันเดือนปีเกิด ฟรี รู้ชะตาล่วงหน้า วางแผนชีวิตง่ายขึ้น กรอกชื่อ วันเกิด เวลาเกิด รู้ผลทันที เช็กดวงเลย'],
+    ['phone', 'phone/', 'เบอร์มงคล เสริมดวง การงาน การเงิน ความรัก เช็กเบอร์โทรเทียบกับดวงของคุณ ฟรี']
   ];
   return `
 <section class="slider cover" aria-label="ภาพปก" aria-roledescription="สไลด์">
-<div class="slides">${covers.map(([k, u, kick, t, d, btn], i) => `<a class="cover-slide" href="${u}"><img class="cover-art" src="cover/${k}.webp" srcset="cover/${k}-s.webp 960w, cover/${k}.webp 1920w" sizes="100vw" width="1920" height="815" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}><span class="cover-text"><span class="cover-kick">${kick}</span><b class="cover-h">${t}</b><span class="cover-d">${d}</span><span class="cover-btn">${btn} ›</span></span></a>`).join('')}</div>
+<div class="slides">${covers.map(([k, u, a], i) => `<a class="cover-slide" href="${u}"><img class="cover-bg" src="cover/${k}-s.webp" alt="" aria-hidden="true"${i ? ' loading="lazy"' : ''}><img class="cover-art" src="cover/${k}.webp" srcset="cover/${k}-s.webp 960w, cover/${k}.webp 1920w" sizes="(min-width: 1040px) 1040px, 100vw" width="1920" height="815" alt="${a}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`).join('')}</div>
 <div class="dots">${covers.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
 </section>
 <section class="card icons" aria-label="บริการทั้งหมด">
