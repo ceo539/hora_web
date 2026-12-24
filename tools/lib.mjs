@@ -48,7 +48,11 @@ export const SETS = {
   'compat-dm': {label: '💞', labelTh: 'ความเข้ากันตามธาตุตัวเอง'},
   'compat-zod': {label: '🐾', labelTh: 'ความเข้ากันตามปีนักษัตร'},
   'phone': {label: '📱', labelTh: 'คู่เลขเบอร์โทร'},
-  'flow-year': {label: '🗓️', labelTh: 'ดวงปีจรตามธาตุตัวเอง'}
+  'flow-year': {label: '🗓️', labelTh: 'ดวงปีจรตามธาตุตัวเอง'},
+  'strength': {label: '💪', labelTh: 'ดวงแข็ง · ดวงอ่อน'},
+  'god-branch': {label: '🎭', labelTh: 'ดาว十神ที่ซ่อนในราศี'},
+  'compat-day': {label: '💑', labelTh: 'ความเข้ากันตามราศีวัน (ตำแหน่งคู่ครอง)'},
+  'flow-month': {label: '🌙', labelTh: 'ดวงเดือนจรตามธาตุตัวเอง'}
 };
 Object.keys(SETS).forEach(k => { SETS[k].dir = SET_DIRS[k]; });
 export const SET_ORDER = Object.keys(SETS);

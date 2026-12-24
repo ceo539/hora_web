@@ -7,7 +7,7 @@ import path from 'node:path';
 import {build} from '../tools/build.mjs';
 import {writeContent, slugOf} from '../tools/lib.mjs';
 
-test('ชุดตรงกับ hora (LIB_ORDER · 納音) · slug ไม่ซ้ำในแต่ละชุด ครบ 1,464 ชิ้น', async () => {
+test('ชุดตรงกับ hora (LIB_ORDER · 納音) · slug ไม่ซ้ำในแต่ละชุด ครบ 2,192 ชิ้น', async () => {
   const {loadHora, SET_ORDER, SETS} = await import('../tools/lib.mjs');
   const {NAYIN_ORDER, SET_DIRS} = await import('../site/slug.js');
   const h = loadHora(), S = h.get('LIB_SETS');
@@ -22,7 +22,7 @@ test('ชุดตรงกับ hora (LIB_ORDER · 納音) · slug ไม่�
     slugs.forEach(x => assert.match(x, /^[a-z0-9-]+$/, s + ' ' + x));
     assert.ok(SETS[s].dir && SETS[s].label && SETS[s].labelTh, s);
   }
-  assert.equal(total, 1464);
+  assert.equal(total, 2192);
   assert.equal(slugOf('戊-午'), 'wu-wu');
   assert.equal(slugOf('甲子'), 'jia-zi');
   assert.equal(slugOf('流年:甲@丙午', 'flow-year'), 'jia-bing-wu');

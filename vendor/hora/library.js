@@ -3,7 +3,8 @@
 // ชุดที่ 2: 日柱 = 60 แบบ (เสาวันเกิด → นิสัยเฉพาะตัว ตำแหน่งคู่ครอง)
 // ชุดโมดูล (หน้าเว็บประกอบเป็นคำอ่านเฉพาะบุคคล): 日主 10 · 十神×ตำแหน่ง 40 · 用神/忌神 10 · 納音 30 · 神煞×ตำแหน่ง 49
 //   · 刑沖合害×คู่เสา 272 · 大運×十神×ช่วงวัย 40 · ความเข้ากัน日主 100 · ปีนักษัตร 78 · คู่เลขเบอร์ 55 · 流年 日主×ปี 600
-//   รวมทุกชุด 1,464 ชิ้น — เพิ่มชุด/รายการใหม่ได้ แถวที่ขาดจะถูกเติมในชีตเองรอบถัดไป (ต้องรัน startLibraryBuild ใหม่ถ้า trigger ลบตัวเองไปแล้ว)
+//   · ดวงแข็ง/อ่อน×日主 20 · 十神ในราศีปี/เดือน/ยาม 30 · ความเข้ากันราศีวัน 78 · 流月 日主×เดือน 600
+//   รวมทุกชุด 2,192 ชิ้น — เพิ่มชุด/รายการใหม่ได้ แถวที่ขาดจะถูกเติมในชีตเองรอบถัดไป (ต้องรัน startLibraryBuild ใหม่ถ้า trigger ลบตัวเองไปแล้ว)
 // ใช้เป็นฐานข้อมูลคำอ่าน/หน้าเว็บ SEO ภายหลัง — ทุกชิ้นควรมีคนตรวจก่อนใช้จริง (คอลัมน์ reviewed)
 //
 // วิธีใช้ (ใน Apps Script editor): รัน startLibraryBuild → สร้างชีต + ตั้งเวลา libraryTick ทุก 5 นาที แล้วเริ่มทำทันที
@@ -12,7 +13,10 @@
 // เรียก Local AI ตรง (callLocalAI_) ไม่สลับไป Gemini — เครื่องปิด = รอบนั้นหยุด รอบถัดไปลองใหม่เอง
 
 const LIB_SHEET_PROP = 'LIBRARY_SHEET_ID';
-const LIB_HEADERS = ['key', 'title', 'status', 'text', 'model', 'tokens', 'chars', 'continued', 'seconds', 'attempts', 'updated', 'error', 'facts', 'reviewed'];
+const LIB_HEADERS = ['key', 'title', 'status', 'text', 'model', 'tokens', 'chars', 'continued', 'seconds', 'attempts', 'updated', 'error', 'facts', 'reviewed', 'godCheck'];
+// godCheck = ผลตัวตรวจ 十神 (aiGodCheck_) เฉพาะชุดที่มี 日主 (libDayStemOf_) · ชิ้นที่เสร็จก่อนมีตัวตรวจ (ช่องว่าง) ถูกตรวจย้อนหลังทีละชุด
+const LIB_RETRY_DEADLINE_MS = 330000; // เขียนใหม่เมื่อคาดว่าจบก่อน 5.5 นาที (Apps Script ตัดที่ 6 นาที)
+const LIB_AUDIT_BUDGET_MS = 30000;    // ตรวจย้อนหลังต่อรอบไม่เกินเท่านี้ (อ่าน/เขียนชีตทีละแถว)
 const LIB_COL = {};
 LIB_HEADERS.forEach(function(h, i){ LIB_COL[h] = i; });
 const LIB_START_BUDGET_MS = 150000;   // ไม่เริ่มชิ้นใหม่หลังใช้เวลาไปเท่านี้ (ชิ้นสุดท้ายยาวสุด ~3 นาที → รวมไม่เกิน 6 นาที)
@@ -232,9 +236,77 @@ const LIB_SETS = {
         ['ภาพรวมปีนี้'], ['การงาน'], ['การเงิน'], ['ความรักและครอบครัว'], ['สุขภาพ'], ['คำแนะนำ', 'สิ่งที่ควรทำและควรเลี่ยงในปีนี้']
       ], '500–800', 'นี่เป็นดวงปีของคน日主นี้โดยรวม ผลจริงขึ้นกับธาตุเสริม/ธาตุที่ต้องระวังและราศีในดวง (เช่น ราศีปีจรชงหรือฮะกับราศีในดวง) — เขียนเป็นแนวโน้ม ไม่ฟันธง');
     }
+  },
+  'strength': {
+    tab: '身強身弱', label: 'ดวงแข็ง/ดวงอ่อน × 日主 (20 แบบ)',
+    items: function(){
+      const out = [];
+      ['身強', '身弱'].forEach(function(t){ STEMS.forEach(function(s){ out.push(t + ':' + s); }); });
+      return out;
+    },
+    title: function(key){ const k = libKey_(key); return '日主 ' + k.val + ' (' + STEM_TH[k.val] + ') ' + (k.type === '身強' ? 'ดวงแข็ง (身強)' : 'ดวงอ่อน (身弱)'); },
+    facts: function(key){ return libStrengthFacts_(key); },
+    prompt: function(key, facts){
+      return libPrompt_('สำหรับคนที่' + LIB_SETS.strength.title(key), facts, [
+        ['ดวงแข็ง/อ่อนหมายความว่าอะไรสำหรับ日主นี้'], ['นิสัยและวิธีใช้พลังของตัวเอง'],
+        ['ธาตุที่เป็นคุณและวิธีเสริม', 'สี ทิศ อาชีพ กิจกรรม ตามที่ให้ไว้ในข้อมูล'], ['ธาตุที่ต้องระวังและวิธีถ่วงสมดุล'],
+        ['คำแนะนำในการใช้ชีวิต', 'การงาน การเงิน ความสัมพันธ์']
+      ], '400–600', 'ความแข็ง/อ่อนนับจากทั้งดวง ผลจริงขึ้นกับเสาอื่นและวัยจรด้วย — เขียนเป็นแนวโน้ม ไม่ฟันธง');
+    }
+  },
+  'god-branch': {
+    tab: '十神×地支', label: '十神 ของราศีในเสาปี/เดือน/ยาม (30 แบบ)',
+    items: function(){
+      const out = [];
+      LIB_GODS.forEach(function(g){ ['年', '月', '時'].forEach(function(p){ out.push('支:' + g + '@' + p); }); });
+      return out;
+    },
+    title: function(key){ const k = libKey_(key); return k.val + ' (' + TEN_GOD_INFO[k.val].th + ') ใน' + LIB_POS[k.pos].branch.replace(/ \(.*\)$/, ''); },
+    facts: function(key){ return libGodBranchFacts_(key); },
+    prompt: function(key, facts){
+      const k = libKey_(key);
+      return libPrompt_('ของ "' + LIB_SETS['god-branch'].title(key) + '" ในดวง', facts, [
+        ['ความหมายของ ' + k.val + ' ที่ซ่อนอยู่ในราศี', 'ต่างจากที่ปรากฏบนก้านอย่างไร'], ['ผลต่อเรื่องของตำแหน่งนี้', LIB_POS[k.pos].palace],
+        ['ด้านดีที่ใช้ประโยชน์ได้'], ['ด้านที่ต้องระวัง'], ['คำแนะนำ']
+      ], '300–500', 'นี่เป็นความหมายขององค์ประกอบเดียวในดวง ผลจริงขึ้นกับธาตุเสริม/ธาตุที่ต้องระวังและเสาอื่น — เขียนเป็นแนวโน้ม ไม่ฟันธง');
+    }
+  },
+  'compat-day': {
+    tab: '合日支', label: 'ความเข้ากันราศีวัน (ตำแหน่งคู่ครอง) 78 คู่',
+    items: function(){
+      const out = [];
+      for (let i = 0; i < 12; i++) for (let j = i; j < 12; j++) out.push('夫妻:' + BRANCH[i] + '×' + BRANCH[j]);
+      return out;
+    },
+    title: function(key){ const v = libKey_(key).val; return 'ราศีวัน ' + v[0] + ' (' + BRANCH_TH[v[0]] + ') กับราศีวัน ' + v[2] + ' (' + BRANCH_TH[v[2]] + ')'; },
+    facts: function(key){ return libCompatDayFacts_(key); },
+    prompt: function(key, facts){
+      return libPrompt_('ความเข้ากันของคู่ที่' + LIB_SETS['compat-day'].title(key) + ' (ราศีวัน = ตำแหน่งคู่ครองของแต่ละคน)', facts, [
+        ['ภาพรวมความเข้ากันในชีวิตคู่'], ['การใช้ชีวิตร่วมกันในบ้าน', 'นิสัยในบ้าน ความต้องการทางใจ'], ['จุดที่เสริมกัน'], ['จุดที่ต้องระวัง'], ['คำแนะนำสำหรับคู่นี้']
+      ], '400–600', 'ราศีวันเป็นส่วนหนึ่งของดวง ความเข้ากันจริงต้องดูทั้งดวง (ธาตุตัวเอง ธาตุเสริม วัยจร) — เขียนเป็นแนวโน้ม ไม่ฟันธง');
+    }
+  },
+  'flow-month': {
+    tab: '流月', label: 'เดือนจร (流月) 日主 × เดือน (600 แบบ)',
+    items: function(){
+      const out = [];
+      STEMS.forEach(function(s){ for (let i = 0; i < 60; i++) out.push('流月:' + s + '@' + STEMS[i % 10] + BRANCH[i % 12]); });
+      return out;
+    },
+    title: function(key){
+      const k = libKey_(key);
+      return 'เดือน ' + k.pos + ' (เดือน' + BRANCH_TH[k.pos[1]] + ' · ' + LIB_SEASON[k.pos[1]] + ') สำหรับ日主 ' + k.val + ' (' + STEM_TH[k.val] + ')';
+    },
+    facts: function(key){ return libFlowMonthFacts_(key); },
+    prompt: function(key, facts){
+      return libPrompt_('ดวงเดือนจร ' + LIB_SETS['flow-month'].title(key), facts, [
+        ['ภาพรวมเดือนนี้'], ['การงานและการเงิน'], ['ความรักและความสัมพันธ์'], ['สุขภาพและอารมณ์'], ['คำแนะนำ', 'สิ่งที่ควรทำและควรเลี่ยงในเดือนนี้']
+      ], '350–550', 'นี่เป็นดวงเดือนของคน日主นี้โดยรวม เดือนจรมีผลรองจากปีจรและวัยจร และขึ้นกับธาตุเสริม/ธาตุที่ต้องระวังของดวง — เขียนเป็นแนวโน้ม ไม่ฟันธง');
+    }
   }
 };
-const LIB_ORDER = ['dm-season', 'day-pillar', 'dm', 'god-pos', 'yongshen', 'nayin', 'shensha', 'inter', 'luck', 'compat-dm', 'compat-zod', 'phone', 'flow-year'];
+const LIB_ORDER = ['dm-season', 'day-pillar', 'dm', 'god-pos', 'yongshen', 'nayin', 'shensha', 'inter', 'luck', 'compat-dm', 'compat-zod', 'phone', 'flow-year',
+  'strength', 'god-branch', 'compat-day', 'flow-month'];
 
 // ราศีแฝงพร้อม 十神 เทียบ日主
 function libHiddenLine_(dayStem, branch){
@@ -565,6 +637,73 @@ function libFlowYearFacts_(key){
   return lines.join('\n');
 }
 
+// ---------- ดวงแข็ง/อ่อน × 日主 20 (ธาตุเสริม/ระวังตรงกับ analyzeDayMaster) ----------
+function libStrengthFacts_(key){
+  const k = libKey_(key), s = k.val, e = STEM_ELEM[s], strong = k.type === '身強';
+  const fav = strong ? [GEN[e], CTRL[e], libKiller_(e)] : [e, libMother_(e)];
+  const unfav = strong ? [e, libMother_(e)] : [GEN[e], CTRL[e], libKiller_(e)];
+  const adv = function(x){ return 'ธาตุ' + ELEM_TH[x] + ' (สี ' + ELEM_ADVICE[x].colorText + ' · ทิศ ' + ELEM_ADVICE[x].dir + ' · อาชีพ ' + ELEM_ADVICE[x].career + ')'; };
+  return [
+    libDmLine_(s),
+    'ความแข็ง/อ่อนของดวง: ' + (strong
+      ? 'ดวงแข็ง (身強) — ธาตุ' + ELEM_TH[e] + 'ของตัวเองมีกำลังมาก (นับจากฤดูเกิด ธาตุเดียวกันและธาตุที่ผลิตเราในทั้งแปดตัวอักษร)'
+      : 'ดวงอ่อน (身弱) — ธาตุ' + ELEM_TH[e] + 'ของตัวเองมีกำลังน้อย (ธาตุที่ระบาย ข่ม หรือถูกเราข่ม มีมากกว่าธาตุที่หนุนเรา)'),
+    'หลักถ่วงสมดุล: ' + (strong
+      ? 'ดวงแข็งต้องการระบายและใช้พลังออก — เสริมด้วย 食傷 (ธาตุที่เราผลิต) 財 (ธาตุที่เราข่ม) 官殺 (ธาตุที่ข่มเรา)'
+      : 'ดวงอ่อนต้องการแรงหนุน — เสริมด้วย 印 (ธาตุที่ผลิตเรา) และ 比劫 (ธาตุเดียวกับเรา)'),
+    'ธาตุที่เป็นคุณ: ' + fav.map(adv).join(' / '),
+    'ธาตุที่ต้องระวัง: ' + libElemNames_(unfav),
+    'อวัยวะประจำธาตุตัวเอง: ' + LIB_ELEM_INFO[e].organ
+  ].join('\n');
+}
+
+// ---------- 十神 ของชี่หลักในราศี × เสาปี/เดือน/ยาม 30 (เสาวันอยู่ในชุด god-pos แล้ว) ----------
+function libGodBranchFacts_(key){
+  const k = libKey_(key), g = k.val, pos = LIB_POS[k.pos];
+  const lines = libGodLines_(g);
+  lines.push('ตำแหน่ง (宮位): ' + pos.branch + ' ของ' + pos.th + ' — ' + pos.palace + ' · ช่วงวัย ' + pos.age);
+  lines.push('หมายถึง 十神 ของชี่หลักในราศี (ก้านแฝง 藏干 ตัวแรก) — พลังที่ซ่อนอยู่ ลึกและหนักแน่นกว่าก้านที่เปิดเผย แสดงออกช้ากว่าแต่ยาวนาน');
+  if (k.pos === '月') lines.push('ราศีเดือน (月令) มีกำลังมากที่สุดในดวง — 十神 นี้มักเป็นแกนของโครงสร้างดวง');
+  return lines.join('\n');
+}
+
+// ---------- ความเข้ากัน: ราศีวัน (日支 = 夫妻宮) 78 ----------
+function libCompatDayFacts_(key){
+  const v = libKey_(key).val, a = v[0], b = v[2], pair = libPairOrder_(a, b, BRANCH);
+  const rels = [];
+  if (a === b) rels.push('ราศีเดียวกัน' + (LIB_REL['自刑'].pairs.indexOf(pair) >= 0 ? ' และเป็น 地支自刑 (ราศีเฮ้งตัวเอง) — ' + LIB_REL['自刑'].meaning : ''));
+  if (SANHE[a] && SANHE[a].partners.indexOf(b) >= 0) rels.push('三合 กลุ่มเดียวกัน (สามฮะธาตุ' + ELEM_TH[SANHE[a].elem] + ') — เข้ากันดีมาก');
+  LIB_REL_ORDER.filter(function(t){ return t !== '自刑' && !LIB_REL[t].stem && LIB_REL[t].pairs.indexOf(pair) >= 0; }).forEach(function(t){
+    rels.push(LIB_REL[t].name + ' (' + LIB_REL[t].th + ') — ' + LIB_REL[t].meaning);
+  });
+  return [
+    'ราศีวันฝ่ายหนึ่ง: ' + libBranchLine_(a) + ' · ราศีแฝง ' + HIDDEN[a].map(function(h){ return h + ' (' + STEM_TH[h] + ')'; }).join(' '),
+    'ราศีวันอีกฝ่าย: ' + libBranchLine_(b) + ' · ราศีแฝง ' + HIDDEN[b].map(function(h){ return h + ' (' + STEM_TH[h] + ')'; }).join(' '),
+    'ราศีวัน (日支) = 夫妻宮 ตำแหน่งคู่ครอง — บอกนิสัยในบ้าน ความต้องการในชีวิตคู่ และสิ่งที่คาดหวังจากคู่',
+    'ธาตุราศี: ' + libElemRel_(BRANCH_ELEM[a], BRANCH_ELEM[b]),
+    'ความสัมพันธ์ราศี: ' + (rels.length ? rels.join(' · ') : 'ไม่มีฮะ/ชง/ไห่/เฮ้ง/พัว — เป็นกลาง'),
+    'ราศีวันละเอียดกว่าปีนักษัตรในเรื่องชีวิตคู่ — ความเข้ากันจริงดูธาตุตัวเองและธาตุเสริมของทั้งสองดวงประกอบ'
+  ].join('\n');
+}
+
+// ---------- 流月 = 日主 10 × เดือน 60 ----------
+function libFlowMonthFacts_(key){
+  const k = libKey_(key), s = k.val, m = k.pos, ms = m[0], mb = m[1], g = tenGodKey(s, ms);
+  const lines = [
+    libDmLine_(s),
+    'เดือนจร (流月): ' + m + ' · ' + libStemLine_(ms) + ' · ' + libBranchLine_(mb) + ' · ' + LIB_SEASON[mb],
+    'เดือนจีนเปลี่ยนตามปฏิทินสุริยคติจีน (ราวกลางถึงปลายเดือนสากล) · เดือนนี้ใช้ก้าน ' + ms + ' ในปีที่ก้านปีเข้าชุดกัน (ทุก 5 ปี)',
+    'ก้านเดือน ' + ms + ' เทียบ日主 = ' + g + ' (' + TEN_GOD_INFO[g].th + ') — ' + TEN_GOD_INFO[g].meaning,
+    'ราศีเดือน ' + mb + ' ราศีแฝงเทียบ日主:\n  ' + libHiddenLine_(s, mb),
+    'ธาตุของเดือนเทียบ日主: ก้าน ' + libElemRel_(STEM_ELEM[ms], STEM_ELEM[s]) + ' · ราศี ' + libElemRel_(BRANCH_ELEM[mb], STEM_ELEM[s]) +
+      ' · สถานะธาตุ' + ELEM_TH[STEM_ELEM[s]] + 'ในเดือนนี้: ' + seasonState(STEM_ELEM[s], mb) + ' — ' + SEASON_TH[seasonState(STEM_ELEM[s], mb)]
+  ];
+  if (STEM_COMBINE[s].partner === ms) lines.push('天干五合: ก้านเดือนฮะกับ日主 → ธาตุ' + ELEM_TH[STEM_COMBINE[s].elem] + ' (เดือนแห่งการผูกพัน/ตกลง)');
+  if (STEM_CLASH[s] === ms) lines.push('天干相沖: ก้านเดือนชง日主 (เดือนที่แผนถูกท้าทาย)');
+  libStemShensha_(s, mb).forEach(function(x){ lines.push('ราศีเดือนตรงกับ ' + x); });
+  return lines.join('\n');
+}
+
 // ---------- ความเข้ากัน: 日主 × 日主 100 (มุมมองของฝ่ายแรก) ----------
 function libCompatDmFacts_(key){
   const a = key[0], b = key[2], gab = tenGodKey(a, b), gba = tenGodKey(b, a);
@@ -623,9 +762,10 @@ const LIB_PHONE_SCOPE = 'คู่เลขเป็นส่วนหนึ่�
  * คืนรายการชิ้นคำอ่าน [{set, key, why}] ที่ตรงกับดวง — ให้หน้าเว็บ (hora_web) ดึงไปประกอบเป็นคำอ่านเฉพาะบุคคล
  * @param chart ผลของ HoraLib().chart() (apiChart)
  * @param year  ปี ค.ศ. ที่ดูปีจร/วัยจร (ไม่ส่ง = ไม่มีชุด 流年/大運)
+ * @param monthPillar กะจื้อของเดือนที่ดูเดือนจร เช่น '丙寅' (ไม่ส่ง = ไม่มีชุด 流月)
  * ไม่ทราบเวลาเกิด (person.timeKnown = false) → ไม่ใช้เสายามเลย
  */
-function libChartKeys_(chart, year){
+function libChartKeys_(chart, year, monthPillar){
   const out = [], seen = {};
   const add = function(set, key, why){ if (!seen[set + '|' + key]){ seen[set + '|' + key] = 1; out.push({set: set, key: key, why: why}); } };
   const P = {'年': chart.pillars.year.jiazi, '月': chart.pillars.month.jiazi, '日': chart.pillars.day.jiazi, '時': chart.pillars.hour.jiazi};
@@ -655,6 +795,11 @@ function libChartKeys_(chart, year){
       if (g.split('').every(function(b){ return brs.indexOf(b) >= 0; })) add('inter', t + ':' + g, t);
     });
   });
+  if (chart.dayMaster && typeof chart.dayMaster.strong === 'boolean') add('strength', (chart.dayMaster.strong ? '身強:' : '身弱:') + ds, 'ดวงแข็ง/อ่อน');
+  pos.forEach(function(k){
+    if (k !== '日') add('god-branch', '支:' + tenGodKey(ds, HIDDEN[P[k][1]][0]) + '@' + k, '十神ในราศี' + LIB_POS[k].th);
+  });
+  if (monthPillar) add('flow-month', '流月:' + ds + '@' + monthPillar, 'เดือนจร ' + monthPillar);
   if (year){
     const age = year - Number(String(chart.person.birthDate).slice(0, 4));
     const L = chart.luck.pillars.filter(function(l){ return age >= l.ageStart && age < l.ageEnd; })[0];
@@ -679,7 +824,7 @@ function libSpreadsheet_(){
 }
 
 // แท็บของชุด + เติมแถวที่ยังไม่มี (status pending) → คืน {sheet, rows}
-// อ่านแบบเบา: rows มีแค่ key/title/status/attempts (ไม่อ่านคอลัมน์ text ที่ยาวหลายพันตัวอักษร × 1,464 แถวทุกรอบ)
+// อ่านแบบเบา: rows มีแค่ key/title/status/attempts (ไม่อ่านคอลัมน์ text ที่ยาวหลายพันตัวอักษร × 2,192 แถวทุกรอบ)
 // ต้องใช้ทั้งแถว → libFullRow_
 function libSheet_(ss, setKey){
   const set = LIB_SETS[setKey];
@@ -691,16 +836,22 @@ function libSheet_(ss, setKey){
     sh = (first && first.getLastRow() === 0 && tabs.indexOf(first.getName()) < 0) ? first.setName(set.tab) : ss.insertSheet(set.tab);
     sh.getRange(1, 1, 1, LIB_HEADERS.length).setValues([LIB_HEADERS]).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else if (sh.getLastRow() >= 1){
+    // ชีตเดิมก่อนเพิ่มคอลัมน์ใหม่ (godCheck) → เติมหัวคอลัมน์ให้ครบ
+    const top = sh.getRange(1, 1, 1, LIB_HEADERS.length).getValues()[0];
+    if (LIB_HEADERS.some(function(h, i){ return String(top[i]) !== h; })) sh.getRange(1, 1, 1, LIB_HEADERS.length).setValues([LIB_HEADERS]);
   }
   const last = sh.getLastRow(), n = last - 1;
   const rows = [];
   if (n > 0){
     const head = sh.getRange(2, 1, n, LIB_COL.status + 1).getValues();
     const att = sh.getRange(2, LIB_COL.attempts + 1, n, 1).getValues();
+    const gc = sh.getRange(2, LIB_COL.godCheck + 1, n, 1).getValues();
     head.forEach(function(h, i){
       const r = LIB_HEADERS.map(function(){ return ''; });
       r[LIB_COL.key] = h[LIB_COL.key]; r[LIB_COL.title] = h[LIB_COL.title]; r[LIB_COL.status] = h[LIB_COL.status];
       r[LIB_COL.attempts] = att[i][0];
+      r[LIB_COL.godCheck] = gc[i][0];
       rows.push(r);
     });
   }
@@ -739,6 +890,70 @@ function libLocalAlive_(){
   }
 }
 
+// ---------- ตัวตรวจ 十神 ----------
+// 日主 ของชิ้น — เฉพาะชุดที่คำอ่านผูกกับ 日主 ตัวเดียว (ชุดอื่น เช่น 十神×宮位 / ความเข้ากัน 2 日主 ไม่มีฐานเทียบ → '')
+function libDayStemOf_(setKey, key){
+  key = String(key);
+  if (setKey === 'dm-season' || setKey === 'day-pillar') return key[0];
+  if (setKey === 'dm') return key;
+  if (setKey === 'flow-year') return libKey_(key).val;
+  return '';
+}
+
+// ตรวจคำอ่านกับ 日主 · ผิด = เขียนใหม่ 1 รอบถ้าเวลาพอ แล้วใช้ร่างที่ผิดน้อยกว่า
+// คืน {res, note} · นับใน AI_CHECK_STATS_LIB (libraryTick ถือ script lock อยู่แล้ว)
+function libGodCheckFix_(prompt, res, dayStem, opts, t0, spentMs){
+  const errs = aiGodCheck_(res.text, dayStem);
+  if (!errs.length){ aiCheckStatsBump_({checked: 1}, AI_CHECK_STATS_LIB_KEY, true); return {res: res, note: 'ผ่าน'}; }
+  const n = errs.length;
+  const delta = {checked: 1, flagged: 1, wrongFirst: n, wrongFinal: n};
+  let note;
+  if (Date.now() - t0 + spentMs * 1.3 > LIB_RETRY_DEADLINE_MS){
+    note = 'ผิด ' + n + ' จุด (เวลาไม่พอเขียนใหม่)';
+  } else {
+    delta.retried = 1;
+    try {
+      const res2 = callLocalAI_(aiGodFixPrompt_(prompt, errs), opts);
+      const n2 = aiGodCheck_(res2.text, dayStem).length;
+      if (n2 < n){
+        delta.improved = 1; delta.wrongFinal = n2;
+        res2.tokens = (res2.tokens || 0) + (res.tokens || 0);
+        res = res2;
+        note = 'ผิด ' + n + ' → เขียนใหม่เหลือ ' + n2;
+      } else {
+        note = 'ผิด ' + n + ' → เขียนใหม่ยังผิด ' + n2 + ' (ใช้ร่างแรก)';
+      }
+    } catch (e){
+      delta.retryFailed = 1;
+      note = 'ผิด ' + n + ' → เขียนใหม่ล้ม (ใช้ร่างแรก)';
+    }
+  }
+  aiCheckStatsBump_(delta, AI_CHECK_STATS_LIB_KEY, true);
+  return {res: res, note: note};
+}
+
+// ชิ้นที่เสร็จแล้วแต่ยังไม่เคยตรวจ (godCheck ว่าง) → อ่านข้อความแล้วตรวจ · ผิด = กลับไป pending ให้สร้างใหม่ (ผ่านตัวตรวจ)
+// ไม่เรียก AI · จำกัดเวลาต่อรอบ (LIB_AUDIT_BUDGET_MS) ที่เหลือทำรอบถัดไป
+function libAuditDone_(setKey, tab, t0){
+  const a0 = Date.now();
+  tab.rows.forEach(function(lite, i){
+    if (String(lite[LIB_COL.status]) !== 'done' || String(lite[LIB_COL.godCheck] || '') !== '') return;
+    const ds = libDayStemOf_(setKey, lite[LIB_COL.key]);
+    if (!ds || Date.now() - a0 > LIB_AUDIT_BUDGET_MS || Date.now() - t0 > LIB_START_BUDGET_MS) return;
+    const r = libFullRow_(tab, i);
+    const n = aiGodCheck_(String(r[LIB_COL.text]), ds).length;
+    if (n){
+      r[LIB_COL.status] = 'pending';
+      r[LIB_COL.attempts] = 0;
+      r[LIB_COL.error] = 'ตรวจย้อนหลัง: 十神 ผิด ' + n + ' จุด → สร้างใหม่';
+    } else {
+      r[LIB_COL.godCheck] = 'ผ่าน (ตรวจย้อนหลัง)';
+    }
+    tab.sheet.getRange(i + 2, 1, 1, LIB_HEADERS.length).setValues([r]);
+    lite[LIB_COL.status] = r[LIB_COL.status]; lite[LIB_COL.attempts] = r[LIB_COL.attempts]; lite[LIB_COL.godCheck] = r[LIB_COL.godCheck];
+  });
+}
+
 // ---------- ทำงาน ----------
 /** ▶ เริ่มสร้างคลังคำอ่าน: สร้างชีต + ตั้งเวลา libraryTick ทุก 5 นาที แล้วเริ่มรอบแรกทันที */
 function startLibraryBuild(){
@@ -771,6 +986,7 @@ function libraryTick(){
     for (let si = 0; si < LIB_ORDER.length; si++){
       const setKey = LIB_ORDER[si], set = LIB_SETS[setKey];
       const tab = libSheet_(ss, setKey);
+      libAuditDone_(setKey, tab, t0);
       const valid = {};
       set.items().forEach(function(k){ valid[k] = 1; });
       for (let i = 0; i < tab.rows.length; i++){
@@ -785,7 +1001,15 @@ function libraryTick(){
         const t1 = Date.now();
         r[LIB_COL.facts] = facts;
         try {
-          const res = callLocalAI_(set.prompt(key, facts), {temperature: 0.7, maxTokens: LIB_MAX_TOKENS, maxContinue: LIB_MAX_CONTINUE});
+          const prompt = set.prompt(key, facts);
+          const opts = {temperature: 0.7, maxTokens: LIB_MAX_TOKENS, maxContinue: LIB_MAX_CONTINUE};
+          let res = callLocalAI_(prompt, opts);
+          const ds = libDayStemOf_(setKey, key);
+          if (ds){
+            const checked = libGodCheckFix_(prompt, res, ds, opts, t0, Date.now() - t1);
+            res = checked.res;
+            r[LIB_COL.godCheck] = checked.note;
+          }
           r[LIB_COL.attempts] = Number(r[LIB_COL.attempts] || 0) + 1;
           r[LIB_COL.status] = res.finish === 'length' ? 'cut' : 'done';
           r[LIB_COL.text] = res.text;

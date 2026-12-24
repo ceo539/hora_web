@@ -1294,13 +1294,20 @@ const AI_FACT_RULES =
   '- ใช้เฉพาะเสา ธาตุ 十神 ราศีแฝง วัยจร ปี/เดือน/วัน/ยาม สี ทิศ ตัวเลข ที่ให้ไว้ข้างบนเท่านั้น ห้ามคำนวณหรือเดา 十神 ธาตุ 神煞 ช่วงอายุ หรือวันเวลาเอง\n' +
   '- ถ้าข้อมูลข้างบนไม่มีเรื่องใด ให้พูดแบบกว้าง ๆ หรือบอกตรง ๆ ว่าข้อมูลไม่พอ ห้ามแต่งตัวเลข วันที่ ยาม หรือชื่อดาวเพิ่ม\n' +
   '- ห้ามเขียนขัดกับค่าที่ให้ไว้ (เช่น ธาตุเสริม/ธาตุระวัง ประเภทดี/ร้ายของเดือนหรือยาม)\n' +
-  '- ยึดวันที่อ้างอิง (วันนี้) ที่ระบุไว้: ปี/เดือนก่อนหน้าผ่านไปแล้ว คำว่า "ข้างหน้า" หรือ "ช่วงต่อไป" ต้องเป็นช่วงหลังวันนี้เท่านั้น';
+  '- ยึดวันที่อ้างอิง (วันนี้) ที่ระบุไว้: ปี/เดือนก่อนหน้าผ่านไปแล้ว คำว่า "ข้างหน้า" หรือ "ช่วงต่อไป" ต้องเป็นช่วงหลังวันนี้เท่านั้น\n' +
+  '- ยาม: เขียนทีละยามตามที่ให้ไว้ (เช่น "08-10 น., 10-12 น.") ห้ามรวบเป็นช่วงยาวและห้ามใช้คำว่า "ช่วงเวลาอื่น ๆ"\n' +
+  '- อาชีพที่แนะนำต้องไม่อยู่ในบรรทัด "สายงานที่ไม่ส่งเสริม" (ถ้ามี) · พูดหลายช่วงวัยจรพร้อมกันได้ แต่ต้องบอกธาตุแยกทีละช่วงตามตาราง\n' +
+  '- อาชีพ กิจกรรม อาหาร และสิ่งของ: แนะนำได้ แต่ห้ามเขียนชื่อธาตุกำกับเอง (เช่น "(ธาตุน้ำ)" หรือ "เสริมธาตุไม้") ยกเว้นคำที่อยู่ในตารางของเสริมดวงของธาตุนั้นตรง ๆ\n' +
+  '- 三合 = สามราศีรวมธาตุ · 六合 = สองราศีจับคู่ · ธาตุที่ได้ให้ใช้ตามหลังลูกศร → เท่านั้น';
 
 // ผลสอบ: โมเดลเดาชื่อวันในสัปดาห์จากตัวย่อผิด → ในคำสั่ง AI เขียนชื่อวันเต็มหน้าวันที่ ('ศ. 4 ธ.ค.' → 'วันศุกร์ 4 ธ.ค.')
 const AI_DOW_FULL = {'อา': 'วันอาทิตย์', 'จ': 'วันจันทร์', 'อ': 'วันอังคาร', 'พ': 'วันพุธ', 'พฤ': 'วันพฤหัสบดี', 'ศ': 'วันศุกร์', 'ส': 'วันเสาร์'};
 function aiFullWeekdays_(s){
   return String(s).replace(/(^|[\s(])(อา|พฤ|จ|อ|พ|ศ|ส)\. (?=\d{1,2} )/gm, function(m, pre, d){ return pre + AI_DOW_FULL[d] + ' '; });
 }
+
+// ทิศจีน → ไทย (ผลสอบ: โมเดลแปลทิศเองแล้วสลับทิศ)
+const AI_DIR_TH = {'正北': 'เหนือ', '東北': 'ตะวันออกเฉียงเหนือ', '正東': 'ตะวันออก', '東南': 'ตะวันออกเฉียงใต้', '正南': 'ใต้', '西南': 'ตะวันตกเฉียงใต้', '正西': 'ตะวันตก', '西北': 'ตะวันตกเฉียงเหนือ'};
 
 const AI_GOD_GROUPS = [
   ['比劫', ['比肩', '劫財']], ['食傷', ['食神', '傷官']], ['財', ['偏財', '正財']], ['官殺', ['七殺', '正官']], ['印', ['偏印', '正印']]
@@ -1339,7 +1346,8 @@ function elemAdviceLines_(fav, unfav){
     const a = ELEM_ADVICE[e];
     return '  ธาตุ' + ELEM_TH[e] + ' (เสริม): สี ' + a.colorText + ' · ทิศ ' + a.dir + ' · เลข ' + a.num + ' · งาน ' + a.career + ' · กิจกรรม ' + a.activity;
   });
-  if (unfav.length) out.push('  ธาตุที่ควรระวัง → สีที่ควรเลี่ยง: ' + unfav.map(function(e){ return 'ธาตุ' + ELEM_TH[e] + ' (' + ELEM_ADVICE[e].colorText + ')'; }).join(', '));
+  if (unfav.length) out.push('  ธาตุที่ควรระวัง → สีที่ควรเลี่ยง: ' + unfav.map(function(e){ return 'ธาตุ' + ELEM_TH[e] + ' (' + ELEM_ADVICE[e].colorText + ')'; }).join(', '),
+    '  ธาตุที่ควรระวัง → สายงานที่ไม่ส่งเสริม: ' + unfav.map(function(e){ return 'ธาตุ' + ELEM_TH[e] + ' (' + ELEM_ADVICE[e].career + ')'; }).join(', '));
   return out;
 }
 
@@ -1358,6 +1366,28 @@ function aiLuckLines_(chart, currentLuck){
   });
 }
 
+// สรุปวัยจร: ช่วงที่ทั้งก้านและราศีเป็นธาตุเสริม / ธาตุระวัง (ผลสอบ: โมเดลรวมหลายช่วงแล้วบอกธาตุผิด หรือแต่งช่วงอายุเอง)
+function aiLuckDigest_(chart, currentLuck){
+  const fav = chart.favorable.map(function(f){ return f.elem; }), unfav = chart.unfavorable.map(function(f){ return f.elem; });
+  const name = function(lp){
+    const e = lp.stemElem === lp.branchElem ? 'ธาตุ' + ELEM_TH[lp.stemElem] : 'ธาตุ' + ELEM_TH[lp.stemElem] + '+' + ELEM_TH[lp.branchElem];
+    return 'อายุ ' + lp.ageStart + '–' + lp.ageEnd + ' ปี (' + lp.jiazi + ' ' + e + (lp === currentLuck ? ' · ปัจจุบัน' : lp.ageEnd <= currentLuck.ageStart ? ' · ผ่านไปแล้ว' : ' · ข้างหน้า') + ')';
+  };
+  const pick = function(set){ return chart.luck.pillars.filter(function(lp){ return set.indexOf(lp.stemElem) >= 0 && set.indexOf(lp.branchElem) >= 0; }).map(name); };
+  const line = function(t, a){ return t + ': ' + (a.length ? a.join(' · ') : 'ไม่มีช่วงที่เข้าเกณฑ์ทั้งก้านและราศี — ใช้คำว่า "ผสม" ตามตาราง'); };
+  return [line('ช่วงรุ่งเรือง (ก้านและราศีเป็นธาตุเสริมทั้งคู่)', pick(fav)), line('ช่วงท้าทาย (ก้านและราศีเป็นธาตุระวังทั้งคู่)', pick(unfav)),
+    'ช่วงอื่นเป็นช่วงผสม · อ้างช่วงอายุตามตารางเท่านั้น ห้ามรวมหรือแบ่งช่วงเอง'];
+}
+// 十神 ที่ไม่มีในดวงเกิดเลย (กันโมเดลแต่งดาวที่ไม่มี) · ดาวคู่ครองตามเพศ
+function aiNatalGodNotes_(pillars, dayStem, gender){
+  const has = {};
+  [pillars.year, pillars.month, pillars.hour].forEach(function(x){ has[tenGodKey(dayStem, x[0])] = true; });
+  [pillars.year, pillars.month, pillars.day, pillars.hour].forEach(function(x){ HIDDEN[x[1]].forEach(function(h){ has[tenGodKey(dayStem, h)] = true; }); });
+  const none = AI_GOD_GROUPS.reduce(function(a, g){ return a.concat(g[1]); }, []).filter(function(k){ return !has[k]; });
+  return '十神 ที่ไม่มีในดวงเกิดเลย: ' + (none.length ? none.map(function(k){ return k + ' (' + godTh(k) + ')'; }).join(', ') : 'มีครบทุกตัว') +
+    (gender === 'หญิง' ? '\nดาวคู่ครองของดวงผู้หญิง: 官殺 (正官/七殺) ไม่ใช่ 財' : gender === 'ชาย' ? '\nดาวคู่ครองของดวงผู้ชาย: 財 (正財/偏財) ไม่ใช่ 官殺' : '');
+}
+
 // ข้อเท็จจริงตามช่วงเวลาจาก reading.js (เดือนจรทั้งปี · 12 ยาม · รายวันของเดือน) — ไม่มี input หรือคำนวณล้ม = ไม่ใส่
 function aiPeriodFacts_(input, period, dateISO){
   if (!input) return null;
@@ -1366,7 +1396,7 @@ function aiPeriodFacts_(input, period, dateISO){
 }
 
 // เดือนจรปัจจุบัน + 6 เดือนถัดไป นับจากวันนี้ (ข้ามปีได้ · เดือนที่คร่อมสิ้นปีรวมเป็นช่วงเดียว)
-function aiUpcomingMonthLines_(input, today){
+function aiUpcomingMonths_(input, today){
   const todayISO = readingISO_(today);
   const all = [];
   [bkkY(today), bkkY(today) + 1].forEach(function(y){
@@ -1374,12 +1404,11 @@ function aiUpcomingMonthLines_(input, today){
     (f && f.months || []).forEach(function(m){
       const prev = all[all.length - 1];
       if (prev && prev.pillar === m.pillar){ prev.toISO = m.toISO; prev.toLabel = m.toLabel; return; }
-      all.push({fromISO: m.fromISO, toISO: m.toISO, pillar: m.pillar, fromLabel: m.fromLabel, toLabel: m.toLabel, body: m.body});
+      all.push({fromISO: m.fromISO, toISO: m.toISO, pillar: m.pillar, fromLabel: m.fromLabel, toLabel: m.toLabel, body: m.body,
+        cat: m.cat, warn: m.warn, god: m.god, topics: m.topics, hits: m.hits});
     });
   });
-  return all.filter(function(m){ return m.toISO >= todayISO; }).slice(0, 7).map(function(m, i){
-    return '  ' + m.fromLabel + ' – ' + m.toLabel + m.body + (i === 0 ? ' ◀ เดือนนี้' : '');
-  });
+  return all.filter(function(m){ return m.toISO >= todayISO; }).slice(0, 7);
 }
 
 function buildAIPrompt_(chart, contextType, input){
@@ -1409,7 +1438,7 @@ function buildAIPrompt_(chart, contextType, input){
   header += 'เสาเดือน (月柱): ' + aiPillarFacts_(p.month.jiazi, dm.stem) + '\n';
   header += 'เสาวัน (日柱): '   + aiPillarFacts_(p.day.jiazi,   dm.stem, true) + '\n';
   header += 'เสายาม (時柱): '   + aiPillarFacts_(p.hour.jiazi,  dm.stem) + '\n';
-  header += aiGodCountLine_(np, dm.stem) + '\n\n';
+  header += aiGodCountLine_(np, dm.stem) + '\n' + aiNatalGodNotes_(np, dm.stem, chart.gender) + '\n\n';
   header += '━━━ การวิเคราะห์ธาตุ ━━━\n';
   header += 'ธาตุประจำตัว (日主): ' + dm.stem + ' ธาตุ' + dm.elemTh + ' — ' + dm.strength + '\n';
   header += dm.explanation + '\n';
@@ -1419,11 +1448,16 @@ function buildAIPrompt_(chart, contextType, input){
   header += elemAdviceLines_(chart.favorable.map(function(f){ return f.elem; }), chart.unfavorable.map(function(f){ return f.elem; })).join('\n') + '\n';
   const goodDirs = chart.directions.good.filter(function(d){ return d.dir; });
   const badDirs = chart.directions.bad.filter(function(d){ return d.dir; });
-  if (goodDirs.length) header += 'ทิศมงคลตามเสาวันเกิด: ' + goodDirs.map(function(d){ return d.name + ' = ' + d.dir; }).join(' · ') + '\n';
-  if (badDirs.length) header += 'ทิศควรเลี่ยงตามเสาวันเกิด: ' + badDirs.map(function(d){ return d.name + ' = ' + d.dir; }).join(' · ') + '\n';
+  const dirLine = function(d){ return d.name + ' = ' + (AI_DIR_TH[d.dir] ? 'ทิศ' + AI_DIR_TH[d.dir] : 'ไม่มีทิศเฉพาะ') + ' (' + d.dir + ')'; };
+  if (goodDirs.length) header += 'ทิศมงคลตามเสาวันเกิด: ' + goodDirs.map(dirLine).join(' · ') + '\n';
+  if (badDirs.length) header += 'ทิศควรเลี่ยงตามเสาวันเกิด: ' + badDirs.map(dirLine).join(' · ') + '\n';
+  const both = goodDirs.map(function(d){ return d.dir; }).filter(function(x, i, a){ return a.indexOf(x) === i && AI_DIR_TH[x] && badDirs.some(function(b){ return b.dir === x; }); });
+  if (both.length) header += 'ทิศที่อยู่ทั้งสองรายการ (มีทั้งดีและควรระวัง ไม่ต้องแนะนำเป็นทิศมงคล): ' + both.map(function(x){ return AI_DIR_TH[x] || x; }).join(', ') + '\n';
   header += '\n';
   header += '━━━ วัยจร (大運) ทุกช่วง ━━━\n';
-  header += aiLuckLines_(chart, currentLuck).join('\n') + '\n\n';
+  header += aiLuckLines_(chart, currentLuck).join('\n') + '\n';
+  if (['full', 'luck'].indexOf(contextType || 'full') >= 0) header += aiLuckDigest_(chart, currentLuck).join('\n') + '\n';
+  header += '\n';
   header += '━━━ สถานการณ์ปัจจุบัน (อายุ ' + currentAge + ' ปี) ━━━\n';
   header += 'วัยจร (大運) ปัจจุบัน: ' + readingPillarBrief_(currentLuck.jiazi, dm.stem) + ' (ช่วงอายุ ' + currentLuck.ageStart + '-' + currentLuck.ageEnd + ' ปี)\n';
   if (curYear)  header += transit('ปีจรปัจจุบัน (ณ วันนี้): ', curYear);
@@ -1434,18 +1468,21 @@ function buildAIPrompt_(chart, contextType, input){
   const facts = factPeriod ? aiPeriodFacts_(input, factPeriod) : null;
   if (facts && facts.lines.length){
     header += '━━━ ข้อเท็จจริงตามช่วงเวลา (ระบบคำนวณแล้ว · ⭐ดีที่สุด ✅ดีรอง ❌ควรระวัง ⚪ปกติ · ⚠️ มีสัญญาณควรระวังซ้อน) ━━━\n';
-    header += aiFullWeekdays_(facts.lines.join('\n')) + '\n\n';
+    // รายเดือน: ไม่ใส่ตาราง 31 วัน (เหมือน buildPeriodPrompt_) ใช้สรุปที่คัดแล้วแทน
+    const lines = factPeriod === 'month' ? facts.lines.filter(function(l){ return l.indexOf('  ') !== 0 && l.indexOf('รายวัน (') !== 0; }) : facts.lines;
+    header += aiFullWeekdays_(lines.join('\n')) + '\n\n';
+    if (facts.digest && facts.digest.length) header += '━━━ สรุปพร้อมใช้: ' + facts.label + ' (ระบบคัดและนับให้แล้ว — คัดลอกวันที่ ยาม และจำนวนจากส่วนนี้) ━━━\n' + aiFullWeekdays_(facts.digest.join('\n')) + '\n\n';
   }
-  if ((contextType || 'full') === 'full' && input){
-    const ahead = aiUpcomingMonthLines_(input, today);
-    if (ahead.length) header += '━━━ เดือนจรข้างหน้า (เดือนนี้ + 6 เดือนถัดไป นับจากวันนี้) ━━━\n' + aiFullWeekdays_(ahead.join('\n')) + '\n\n';
+  if (['full', 'year', 'luck'].indexOf(contextType || 'full') >= 0 && input){
+    const ahead = aiUpcomingMonths_(input, today);
+    if (ahead.length) header += '━━━ เดือนจรข้างหน้า (เดือนนี้ + 6 เดือนถัดไป นับจากวันนี้ · คัดกลุ่มให้แล้ว) ━━━\n' + readingMonthsDigest_(ahead, readingISO_(today)).join('\n') + '\n\n';
   }
 
   const x = chart.extra;
   if (x){
     header += '━━━ ข้อมูลวิเคราะห์เพิ่มเติม ━━━\n';
     header += '納音: ปี ' + x.nayin.year.name + ' (' + x.nayin.year.th + ') · เดือน ' + x.nayin.month.name + ' (' + x.nayin.month.th + ') · วัน ' + x.nayin.day.name + ' (' + x.nayin.day.th + ') · ยาม ' + x.nayin.hour.name + ' (' + x.nayin.hour.th + ')\n';
-    header += 'สัดส่วนธาตุ (ถ่วงน้ำหนักราศีแฝง/月令): ' + x.elements.map(e => 'ธาตุ' + e.elemTh + ' ' + e.pct + '%').join(', ') + '\n';
+    header += 'สัดส่วนธาตุ เรียงจากมากไปน้อย (ถ่วงน้ำหนักราศีแฝง/月令): ' + x.elements.slice().sort((a, b) => b.pct - a.pct).map(e => 'ธาตุ' + e.elemTh + ' ' + e.pct + '%').join(' > ') + '\n';
     header += 'แรง 日主 แบบถ่วงฤดูกาล 旺相休囚死: ' + x.seasonal.state + ' (' + x.seasonal.stateTh + ') ในเดือน ' + x.seasonal.monthBranch + ' → แรงหนุน ' + x.seasonal.score + '% = ' + x.seasonal.verdict + '\n';
     header += '空亡 (ราศีว่าง) จากเสาวัน: ' + x.kongWang.day.join(' ') + (x.kongWang.hits.length ? ' → เสา' + x.kongWang.hits.map(h => h.posTh + ' (' + h.branch + ')').join(', ') + ' ตกช่องว่าง' : ' (ไม่มีเสาใดตกช่องว่าง)') + '\n';
     if (x.shensha.length) header += '神煞 ในดวงเกิด: ' + x.shensha.map(s => s.key + ' ' + s.th + ' ที่เสา' + s.hits.map(h => h.posTh).join('/') + ' — ' + s.meaning).join('; ') + '\n';
@@ -1469,8 +1506,8 @@ function buildAIPrompt_(chart, contextType, input){
              '- จุดอ่อน/ข้อควรระวัง 3 อย่าง พร้อมวิธีพัฒนา\n'+
              '- ความสามารถพิเศษหรือพรสวรรค์ที่ซ่อนอยู่\n\n'+
              '**3. การงานและอาชีพ**\n'+
-             '- สายงาน/อาชีพที่เหมาะสมที่สุด 5-7 อาชีพ (อ้างอิงจากธาตุที่เสริม)\n'+
-             '- สายงานที่ควรเลี่ยง พร้อมเหตุผล\n'+
+             '- สายงาน/อาชีพที่เหมาะสมที่สุด 5-7 อาชีพ (ต่อยอดจากช่อง "งาน" ของธาตุเสริมในตารางของเสริมดวง)\n'+
+             '- สายงานที่ควรเลี่ยง พร้อมเหตุผล (จากบรรทัด "สายงานที่ไม่ส่งเสริม" ในตารางของเสริมดวง)\n'+
              '- บทบาทในที่ทำงานที่เหมาะ (ผู้นำ ผู้สนับสนุน ผู้เชี่ยวชาญ ฯลฯ)\n'+
              '- รูปแบบการทำงานที่ดึงศักยภาพออกมาได้สูงสุด\n'+
              '- โอกาสเติบโต/อุปสรรคในเส้นทางอาชีพ\n\n'+
@@ -1525,8 +1562,8 @@ function buildAIPrompt_(chart, contextType, input){
     'luck':  '━━━ คำถาม ━━━\n'+
              'โปรดอธิบาย "วัยจร" (大運) ของบุคคลนี้โดยละเอียด:\n'+
              '**วัยจรปัจจุบัน** '+currentLuck.jiazi+' หมายถึงอะไร ส่งผลอย่างไรต่อการงาน/การเงิน/สัมพันธ์\n'+
-             '**ช่วงรุ่งเรือง** ช่วงชีวิตไหน (อายุเท่าไหร่) ที่ธาตุเสริม — ดูจากตารางวัยจรทุกช่วงข้างบน\n'+
-             '**ช่วงท้าทาย** ช่วงชีวิตไหนที่ต้องระมัดระวัง — ดูจากตารางวัยจรทุกช่วงข้างบน\n'+
+             '**ช่วงรุ่งเรือง** ช่วงชีวิตไหน (อายุเท่าไหร่) ที่ธาตุเสริม — ใช้ตามสรุปใต้ตารางวัยจร\n'+
+             '**ช่วงท้าทาย** ช่วงชีวิตไหนที่ต้องระมัดระวัง — ใช้ตามสรุปใต้ตารางวัยจร\n'+
              '**คำแนะนำเฉพาะ** สำหรับวัยจรปัจจุบัน\n\n'+
              'ตอบเป็นภาษาไทย กระชับ ชัดเจน',
 
@@ -1534,7 +1571,7 @@ function buildAIPrompt_(chart, contextType, input){
              'โปรดอธิบาย "ปีจร" '+(curYear?curYear.jiazi:'')+' ('+bkkY(today)+') ของบุคคลนี้:\n'+
              '**โอกาสในปีนี้** — ด้านไหนมีลุ้น\n'+
              '**สิ่งที่ต้องระวัง** — ด้านไหนควรรอบคอบ\n'+
-             '**เดือนเด่น** — ช่วงเดือนไหนเป็นโอกาส/ข้อควรระวัง (เลือกจากรายการเดือนจรทั้งปีข้างบนเท่านั้น)\n'+
+             '**เดือนเด่น** — ช่วงเดือนไหนเป็นโอกาส/ข้อควรระวัง (ใช้เฉพาะเดือนในรายการที่คัดไว้ เขียนช่วงวันที่ให้ครบ เดือนที่ผ่านไปแล้วเล่าย้อนหลังได้แต่ห้ามแนะนำ)\n'+
              '**คำแนะนำ** สำหรับปีนี้\n\n'+
              'ตอบเป็นภาษาไทย กระชับ ชัดเจน',
 
@@ -1560,7 +1597,7 @@ function buildAIPrompt_(chart, contextType, input){
              'ตอบเป็นภาษาไทย สั้น กระชับ'
   };
 
-  return header + (questions[contextType] || questions['full']) + '\n\n━━━ ข้อห้ามสำคัญ ━━━\n' + AI_FACT_RULES;
+  return readingFullDirections_(header) + (questions[contextType] || questions['full']) + '\n\n━━━ ข้อห้ามสำคัญ ━━━\n' + AI_FACT_RULES;
 }
 
 function interpretChart(input, contextType){
@@ -1610,56 +1647,196 @@ function aiGodCheck_(text, dayStem){
   return out;
 }
 
-// เรียก AI แล้วตรวจ 十神 · ผิด = ส่งรายการแก้ไขกลับไปให้เขียนใหม่ 1 รอบ แล้วเลือกคำตอบที่ผิดน้อยกว่า
-function callAIChecked_(prompt, dayStem){
-  const first = callAI_(prompt);
-  const errs = aiGodCheck_(first, dayStem);
-  if (!errs.length){ aiCheckStatsBump_({checked: 1}); return first; }
+// คำสั่งเขียนใหม่ = คำสั่งเดิม + รายการจุดที่ผิด (ไม่เกิน 12 จุด) พร้อม 十神 ที่ถูก
+function aiGodFixPrompt_(prompt, errs){
   const fix = errs.slice(0, 12).map(function(e){
     return '- "' + e.quote + '" ผิด: ' + e.token + ' ของดวงนี้คือ ' + e.expected.map(function(k){ return k + ' (' + godTh(k) + ')'; }).join(' / ') + ' ไม่ใช่ ' + e.god;
   }).join('\n');
-  const retry = prompt + '\n\n━━━ แก้ไขร่างก่อนหน้า ━━━\n' +
+  return prompt + '\n\n━━━ แก้ไขร่างก่อนหน้า ━━━\n' +
     'ร่างคำตอบก่อนหน้าจับคู่ 十神 ผิดตามรายการนี้:\n' + fix + '\n' +
     'โปรดเขียนคำตอบใหม่ทั้งหมดตามคำสั่งเดิม ใช้ 十神 ตามข้อมูลที่ให้ไว้ข้างบนเท่านั้น และห้ามอ้างว่าเคยมีร่างก่อนหน้า';
+}
+
+// วันในสัปดาห์หน้าวันที่ในคำตอบ AI → แก้ให้ตรงปฏิทินจริง ('วันเสาร์ 28 ก.ย.' → 'วันอังคาร 28 ก.ย.')
+// ปี: ที่เขียนไว้ในคำตอบ · ไม่มี = ปีของเดือนนั้นในคำสั่ง (ถ้าเดือนเดียวมีหลายปี ดูว่าวันที่นั้นได้ชื่อวันเดียวกันทุกปีไหม ไม่งั้นไม่แตะ)
+function aiFixWeekdays_(text, prompt){
+  if (!text) return text;
+  const DOW = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  const mo = {}, alts = [];
+  TH_MONTHS_NAMES.forEach(function(n, i){ mo[n] = i; alts.push(n); });
+  TH_MONTHS_SHORT.forEach(function(n, i){ mo[n] = i; alts.push(n.replace(/([ก-ฮ])$/, '\\.?$1\\.?')); });   // กค · ก.ค. · กค.
+  const M = '(' + alts.join('|') + ')(?![ก-๙])';
+  const mi = function(s){ return mo[s.replace(/\./g, '')]; };
+  const years = {}, nowY = bkkY(bkkNow());
+  String(prompt || '').replace(new RegExp(M + '\\s*(25\\d\\d)', 'g'), function(m, a, y){
+    const ce = Number(y) - 543;
+    if (Math.abs(ce - nowY) <= 3){ (years[mi(a)] = years[mi(a)] || {})[ce] = true; }   // ข้ามปีเกิด
+    return m;
+  });
+  const re = new RegExp('(วัน)?(อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|พฤหัส|ศุกร์|เสาร์)(ที่)?([ \\t]*\\**[ \\t]*)(\\d{1,2})([ \\t]*)' + M + '([ \\t]*(?:พ\\.ศ\\.[ \\t]*)?(25\\d\\d))?', 'g');
+  return String(text).replace(re, function(all, wan, dow, thi, gap, d, sp, mon, tail, y){
+    const m = mi(mon), ys = y ? [Number(y) - 543] : Object.keys(years[m] || {}).map(Number);
+    const names = {};
+    ys.forEach(function(ce){ const t = bkkDate(ce, m, Number(d), 12, 0); if (bkkD(t) === Number(d)) names[DOW[bkkDay(t)]] = true; });
+    const k = Object.keys(names);
+    if (k.length !== 1 || k[0] === (dow === 'พฤหัส' ? 'พฤหัสบดี' : dow)) return all;
+    return (wan || '') + k[0] + (thi || '') + gap + d + sp + mon + (tail || '');
+  });
+}
+
+// ====================== ตรวจข้อเท็จจริงอื่นในคำตอบ AI เทียบกับคำสั่ง ======================
+// ยามในคำสั่ง ('16-18 น.') → ตาราง 12 ยามของระบบนั้น (เริ่มชั่วโมงคู่ = 中氣 · คี่ = มาตรฐาน) · คำสั่งไม่มียาม = null
+function aiHourGrid_(prompt){
+  const m = String(prompt || '').match(/(?:^|[^\d:.])(\d\d)-(\d\d) น\./);
+  if (!m) return null;
+  const grid = {}, p2 = function(n){ return String(n).padStart(2, '0'); };
+  for (let h = Number(m[1]) % 2; h < 24; h += 2) grid[p2(h)] = p2((h + 2) % 24);
+  if (m[2] === '24' || /\d\d-24 น\./.test(prompt)) grid['22'] = '24';
+  return grid;
+}
+const AI_HOUR_RE_SRC = '(^|[^\\d:.])(\\d{1,2})(?:[:.](\\d\\d))?[ \\t]*[-–][ \\t]*(\\d{1,2})(?:[:.](\\d\\d))?(?=[ \\t]*(?:น\\.|นาฬิกา)|(?:[ \\t]*(?:,|และ|/|·)[ \\t]*\\d{1,2}(?:[:.]\\d\\d)?[ \\t]*[-–][ \\t]*\\d{1,2}(?:[:.]\\d\\d)?)+[ \\t]*น\\.)';
+// ยามที่ AI รวบ ('08-12 น.') → แยกเป็นยามจริง ('08-10, 10-12 น.') · แยกไม่ลงตัว = ไม่แตะ (ให้ aiFactCheck_ แจ้ง)
+function aiFixHours_(text, prompt){
+  const grid = aiHourGrid_(prompt);
+  if (!text || !grid) return text;
+  return String(text).replace(new RegExp(AI_HOUR_RE_SRC, 'gm'), function(all, pre, a, am, b, bm){
+    if ((am && am !== '00') || (bm && bm !== '00')) return all;
+    let h = a.padStart(2, '0');
+    const end = Number(b) % 24, out = [];
+    if (!grid[h] || Number(grid[h]) % 24 === end) return all;
+    for (let i = 0; i < 8; i++){   // เกิน 8 ยาม = น่าจะพิมพ์เพี้ยน ('08-06') ให้เขียนใหม่
+      if (!grid[h]) return all;
+      out.push(h + '-' + grid[h]);
+      if (Number(grid[h]) % 24 === end) return pre + out.join(', ');
+      h = String(Number(grid[h]) % 24).padStart(2, '0');
+    }
+    return all;
+  });
+}
+// คำตอบติดลูปพิมพ์ซ้ำท้ายข้อความ (★ ★ ★ … / ประโยคเดิมวน) — คาบ 1–160 ตัวอักษร ซ้ำยาวรวม ≥ 240
+function aiStuck_(text){
+  const t = String(text || '').replace(/\s*\n— [^\n]*$/, '').replace(/\s+$/, ''), n = t.length;   // ตัดบรรทัด '— ตอบโดย …' ที่ callAI_ ต่อท้าย
+  for (let p = 1; p <= 160 && p * 4 <= n; p++){
+    let k = 0;
+    while (n - 1 - k - p >= 0 && t[n - 1 - k] === t[n - 1 - k - p]) k++;
+    if (k >= Math.max(240, p * 3)) return true;
+  }
+  return false;
+}
+// คืน [{quote, why}] · ตรวจเฉพาะเรื่องที่คำสั่งมีข้อมูลให้เทียบ
+function aiFactCheck_(text, prompt){
+  const out = [], s = String(text || ''), q = String(prompt || '');
+  if (!s) return out;
+  if (aiStuck_(s)) out.push({quote: s.slice(-40).trim(), why: 'พิมพ์ข้อความเดิมวนซ้ำจนคำตอบไม่จบ', stuck: true});
+  const seen = {}, add = function(quote, why){ quote = quote.trim(); if (!seen[quote]){ seen[quote] = true; out.push({quote: quote, why: why}); } };
+  // ชื่อไทยคู่ 十神 จีน: 'ปีเกย (劫財)' (ที่ถูกคือ 比肩)
+  const th = Object.keys(AI_GOD_TH_TO_KEY).join('|');
+  const pair = function(all, name, god){ const k = aiGodKeyOf_(god); if (AI_GOD_TH_TO_KEY[name] !== k) add(all, name + ' คือ ' + AI_GOD_TH_TO_KEY[name] + ' ส่วน ' + k + ' คือ ' + godTh(k)); return all; };
+  const zh = Object.keys(TEN_GOD_INFO).concat(Object.keys(AI_GOD_SIMPLIFIED)).join('|');
+  s.replace(new RegExp('(' + th + ')[ \\t]*\\([ \\t]*(' + zh + ')[ \\t]*\\)', 'g'), pair);
+  s.replace(new RegExp('(' + zh + ')[ \\t]*\\([ \\t]*(' + th + ')[ \\t]*\\)', 'g'), function(all, god, name){ return pair(all, name, god); });
+  const grid = aiHourGrid_(q);
+  if (grid) s.replace(new RegExp(AI_HOUR_RE_SRC, 'gm'), function(all, pre, a, am, b, bm){
+    const g = grid[a.padStart(2, '0')];
+    if (!g || Number(g) % 24 !== Number(b) % 24 || (am && am !== '00') || (bm && bm !== '00')) add(all.slice(pre.length) + ' น.', 'ไม่มียามนี้ ใช้ช่วงยามตามที่ให้ไว้เท่านั้น');
+    return all;
+  });
+  // ช่วงวันที่ข้ามเดือน: ต้นและปลายต้องเป็นขอบของช่วงที่ให้ไว้
+  const alts = [], mo = {};
+  TH_MONTHS_NAMES.forEach(function(n, i){ mo[n] = i; alts.push(n); });
+  TH_MONTHS_SHORT.forEach(function(n, i){ mo[n] = i; alts.push(n.replace(/([ก-ฮ])$/, '\\.?$1\\.?')); });
+  const M = '(' + alts.join('|') + ')(?![ก-๙])', Y = '(?:[ \\t]*(?:พ\\.ศ\\.[ \\t]*)?25\\d\\d)?', W = '(?:วัน[ก-๙]+[ \\t]*(?:ที่[ \\t]*)?)?';
+  const re = function(){ return new RegExp('(\\d{1,2})[ \\t]*' + M + Y + '[ \\t]*(?:[-–]|ถึง)[ \\t]*' + W + '(\\d{1,2})[ \\t]*' + M, 'g'); };
+  const key = function(d, m){ return Number(d) + '/' + mo[m.replace(/\./g, '')]; };
+  const from = {}, to = {};
+  q.replace(re(), function(all, d1, m1, d2, m2){ from[key(d1, m1)] = to[key(d2, m2)] = true; return all; });
+  if (Object.keys(from).length) s.replace(re(), function(all, d1, m1, d2, m2){
+    if (!from[key(d1, m1)] || !to[key(d2, m2)]) add(all, 'ช่วงวันที่ไม่ตรงกับช่วงเดือนจร/ปีจรที่ให้ไว้');
+    return all;
+  });
+  // ป้ายเวลาขัดกับวันนี้: '… 7 พ.ย. 2569 (ยังมาไม่ถึง)' ทั้งที่จบไปแล้ว / '… 2570 (ผ่านไปแล้ว)' ทั้งที่ยังไม่จบ
+  const today = readingISO_(bkkNow()), reY = function(){ return new RegExp('(\\d{1,2})[ \\t]*' + M + Y + '[ \\t]*(?:[-–]|ถึง)[ \\t]*' + W + '(\\d{1,2})[ \\t]*' + M + '[ \\t]*(?:พ\\.ศ\\.[ \\t]*)?(25\\d\\d)', 'g'); };
+  let rest = false;   // อยู่ใต้หัวข้อ/ประโยคนำ 'ช่วงที่เหลือ · นับจากวันนี้' หรือไม่
+  s.split('\n').forEach(function(line){
+    const r = []; line.replace(reY(), function(all, d1, m1, d2, m2, y){ r.push({q: all, end: readingISO_(bkkDate(Number(y) - 543, mo[m2.replace(/\./g, '')], Number(d2), 12, 0))}); return all; });
+    // ประโยคเดียวพูดทั้งสองอย่าง ('… ผ่านไปแล้ว แต่ช่วงที่เหลือ …') = ยึดคำที่มาทีหลัง
+    const lastAt = function(rx){ let k = -1; line.replace(rx, function(m){ k = arguments[arguments.length - 2]; return m; }); return k; };
+    const pastAt = lastAt(/ผ่าน(?:ไป|มา|พ้น)?แล้ว|ผ่านมา|ย้อนหลัง|ผ่านพ้น/g), restAt = lastAt(/(?:ช่วง|เดือน|เวลา)[^\n]{0,12}ที่เหลือ|เหลืออยู่|(?:ตั้งแต่|นับจาก|หลังจาก)วันนี้/g), isPast = pastAt >= 0 && pastAt > restAt, isRest = restAt >= 0 && restAt > pastAt;
+    if (!r.length){ if (isPast) rest = false; else if (isRest) rest = true; else if (/^\s*(?:#+|\*\*)/.test(line)) rest = false; }
+    if (r.length !== 1 || (line.match(re()) || []).length !== 1) return;
+    if ((rest || isRest) && !isPast && r[0].end < today) if (pastAt < 0) add(r[0].q, 'ช่วงนี้ผ่านไปแล้ว ห้ามจัดไว้ในช่วงที่เหลือหรือข้างหน้า');
+    const near = line.replace(/[*_]/g, ''), past = /\((?:ช่วง(?:นี้)?)?ผ่าน(?:ไป|มา)แล้ว|^[-•\s]*(?:(?:ช่วง|เดือน)ที่)?ผ่าน(?:ไป|มา)แล้ว/.test(near), ahead = /\((?:ยังมาไม่ถึง|ยังไม่ถึง|กำลังจะมาถึง|ข้างหน้า)/.test(near);
+    if (past && !ahead && r[0].end >= today) add(r[0].q, 'ช่วงนี้ยังไม่ผ่านไป ตรวจปีให้ตรงกับข้อมูล');
+    if (ahead && !past && r[0].end < today) add(r[0].q, 'ช่วงนี้ผ่านไปแล้ว ห้ามเขียนว่ายังมาไม่ถึง');
+  });
+  // ช่วงอายุ: ต้นและปลายต้องเป็นขอบของวัยจรในตาราง
+  const a0 = {}, a1 = {}; let hasAge = false;
+  q.replace(/อายุ (\d+)[-–](\d+) ปี/g, function(all, a, b){ a0[a] = a1[b] = hasAge = true; return all; });
+  if (hasAge) s.replace(/อายุ[ \t]*(\d{1,3})[ \t]*(?:[-–]|ถึง)[ \t]*(\d{1,3})[ \t]*ปี/g, function(all, a, b){
+    if (!a0[Number(a)] || !a1[Number(b)]) add(all, 'ช่วงอายุไม่ตรงกับตารางวัยจร');
+    return all;
+  });
+  return out;
+}
+function aiFixPrompt_(prompt, godErrs, factErrs){
+  const facts = factErrs.slice(0, 12).map(function(e){ return '- "' + e.quote + '" ผิด: ' + e.why; }).join('\n');
+  if (!godErrs.length) return prompt + '\n\n━━━ แก้ไขร่างก่อนหน้า ━━━\nร่างคำตอบก่อนหน้ามีข้อมูลไม่ตรงกับที่ให้ไว้:\n' + facts +
+    '\nโปรดเขียนคำตอบใหม่ทั้งหมดตามคำสั่งเดิม คัดยาม วันที่ และช่วงอายุจากข้อมูลข้างบนเท่านั้น และห้ามอ้างว่าเคยมีร่างก่อนหน้า';
+  return aiGodFixPrompt_(prompt, godErrs) + (facts ? '\nและแก้ข้อมูลเหล่านี้ให้ตรงกับที่ให้ไว้ด้วย:\n' + facts : '');
+}
+
+// เรียก AI แล้วตรวจกับข้อมูลที่คำนวณไว้ (十神 · ยาม · ช่วงวันที่ · ช่วงอายุ · พิมพ์วน) · แก้ชื่อวันและยามรวบด้วยโค้ดก่อน
+// ยังผิด = ส่งรายการแก้ไขกลับไปให้เขียนใหม่ 1 รอบ แล้วเลือกคำตอบที่ผิดน้อยกว่า
+function callAIChecked_(prompt, dayStem){
+  const fix = function(t){ return aiFixHours_(aiFixWeekdays_(t, prompt), prompt); };
+  const weigh = function(god, facts){ return god.length + facts.reduce(function(a, e){ return a + (e.stuck ? 50 : 1); }, 0); };
+  const first = fix(callAI_(prompt));
+  const god = aiGodCheck_(first, dayStem), facts = aiFactCheck_(first, prompt), errs = god.concat(facts);
+  if (!errs.length){ aiCheckStatsBump_({checked: 1}); return first; }
+  const retry = aiFixPrompt_(prompt, god, facts);
   let second;
   try {
-    second = callAI_(retry);
+    second = fix(callAI_(retry));
   } catch (e){
     aiCheckStatsBump_({checked: 1, flagged: 1, retried: 1, retryFailed: 1, wrongFirst: errs.length, wrongFinal: errs.length});
     return first;
   }
-  const errs2 = aiGodCheck_(second, dayStem).length;
-  const useSecond = errs2 < errs.length;
+  const god2 = aiGodCheck_(second, dayStem), facts2 = aiFactCheck_(second, prompt), errs2 = god2.length + facts2.length;
+  const useSecond = weigh(god2, facts2) < weigh(god, facts);
   aiCheckStatsBump_({checked: 1, flagged: 1, retried: 1, improved: useSecond ? 1 : 0,
     wrongFirst: errs.length, wrongFinal: useSecond ? errs2 : errs.length});
   return useSecond ? second : first;
 }
 
-// ---------- ตัวนับของตัวตรวจ 十神 (Script Property AI_CHECK_STATS · เก็บ 60 วันล่าสุด · ตัวเลขล้วน) ----------
-// checked = คำตอบที่ตรวจ · flagged = พบ 十神 ผิด · retried = เรียก AI เขียนใหม่ · improved = ใช้คำตอบที่เขียนใหม่
+// ---------- ตัวนับของตัวตรวจคำตอบ (Script Property AI_CHECK_STATS · เก็บ 60 วันล่าสุด · ตัวเลขล้วน) ----------
+// checked = คำตอบที่ตรวจ · flagged = พบจุดผิด (十神 ยาม ช่วงวันที่ ช่วงอายุ พิมพ์วน) · retried = เรียก AI เขียนใหม่ · improved = ใช้คำตอบที่เขียนใหม่
 // retryFailed = เรียกเขียนใหม่แล้วล้ม · wrongFirst / wrongFinal = จำนวนจุดผิด ก่อนแก้ / ในคำตอบที่ส่งจริง
+// คลังคำอ่าน (library.js) นับแยกใน AI_CHECK_STATS_LIB — ไม่ปนกับคำอ่านที่ลูกค้าเห็น
 const AI_CHECK_STATS_KEY = 'AI_CHECK_STATS';
+const AI_CHECK_STATS_LIB_KEY = 'AI_CHECK_STATS_LIB';
 const AI_CHECK_STATS_FIELDS = ['checked', 'flagged', 'retried', 'improved', 'retryFailed', 'wrongFirst', 'wrongFinal'];
 
-function aiCheckStatsRead_(){
-  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(AI_CHECK_STATS_KEY) || '{}') || {}; }
+function aiCheckStatsRead_(key){
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(key || AI_CHECK_STATS_KEY) || '{}') || {}; }
   catch (e){ return {}; }
 }
 
 // นับเพิ่ม (ล้มเงียบ ๆ — ตัวนับห้ามทำให้คำอ่านดวงล้ม) · ใช้ LockService กันนับทับกันเมื่อมีหลายคำขอพร้อมกัน
-function aiCheckStatsBump_(delta){
+// lockHeld = ผู้เรียกถือ script lock อยู่แล้ว (libraryTick) → ไม่ขอซ้ำ
+function aiCheckStatsBump_(delta, key, lockHeld){
+  key = key || AI_CHECK_STATS_KEY;
   let lock = null;
   try {
-    if (typeof LockService !== 'undefined'){ lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) lock = null; }
+    if (!lockHeld && typeof LockService !== 'undefined'){ lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) lock = null; }
     const now = bkkNow();
     const day = bkkY(now) + '-' + String(bkkM(now) + 1).padStart(2, '0') + '-' + String(bkkD(now)).padStart(2, '0');
-    const s = aiCheckStatsRead_();
+    const s = aiCheckStatsRead_(key);
     const row = s[day] || {};
     AI_CHECK_STATS_FIELDS.forEach(function(f){ row[f] = (row[f] || 0) + (delta[f] || 0); });
     s[day] = row;
     const keep = {};
     Object.keys(s).sort().slice(-60).forEach(function(k){ keep[k] = s[k]; });
-    PropertiesService.getScriptProperties().setProperty(AI_CHECK_STATS_KEY, JSON.stringify(keep));
+    PropertiesService.getScriptProperties().setProperty(key, JSON.stringify(keep));
   } catch (e){
     // ไม่นับรอบนี้
   } finally {
@@ -1669,15 +1846,20 @@ function aiCheckStatsBump_(delta){
 
 // อ่านตัวนับ: รายวัน (ใหม่ก่อน) + รวม — เปิดดูได้ที่ <web app>/exec?aistats=1 หรือกด Run ในหน้า editor
 function getAICheckStats(){
-  const s = aiCheckStatsRead_();
-  const total = {};
-  AI_CHECK_STATS_FIELDS.forEach(function(f){ total[f] = 0; });
-  const days = Object.keys(s).sort().reverse().map(function(d){
-    const row = {date: d};
-    AI_CHECK_STATS_FIELDS.forEach(function(f){ row[f] = s[d][f] || 0; total[f] += row[f]; });
-    return row;
-  });
-  return {total: total, days: days};
+  const one = function(key){
+    const s = aiCheckStatsRead_(key);
+    const total = {};
+    AI_CHECK_STATS_FIELDS.forEach(function(f){ total[f] = 0; });
+    const days = Object.keys(s).sort().reverse().map(function(d){
+      const row = {date: d};
+      AI_CHECK_STATS_FIELDS.forEach(function(f){ row[f] = s[d][f] || 0; total[f] += row[f]; });
+      return row;
+    });
+    return {total: total, days: days};
+  };
+  const out = one(AI_CHECK_STATS_KEY);
+  out.library = one(AI_CHECK_STATS_LIB_KEY);
+  return out;
 }
 
 // ====================== เทียบดวง (Synastry) ======================

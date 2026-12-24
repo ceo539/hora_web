@@ -21,7 +21,8 @@ export const NAYIN_ORDER = ['海中金', '爐中火', '大林木', '路旁土', 
 export const SET_DIRS = {
   'dm-season': 'day-master', 'day-pillar': 'day-pillar', 'dm': 'day-stem', 'god-pos': 'ten-gods', 'yongshen': 'useful-element',
   'nayin': 'nayin', 'shensha': 'stars', 'inter': 'interactions', 'luck': 'luck-pillar', 'compat-dm': 'match-day-master',
-  'compat-zod': 'match-zodiac', 'phone': 'phone-pair', 'flow-year': 'year-forecast'
+  'compat-zod': 'match-zodiac', 'phone': 'phone-pair', 'flow-year': 'year-forecast',
+  'strength': 'chart-strength', 'god-branch': 'ten-gods-branch', 'compat-day': 'match-day-branch', 'flow-month': 'month-forecast'
 };
 
 function py(map, k) {
@@ -73,6 +74,19 @@ export function slugOf(key, set) {
       const d = key.replace(/^เลข/, '');
       if (!/^\d\d$/.test(d)) throw new Error('key ไม่ถูกต้อง: ' + key);
       return d;
+    }
+    case 'strength': return py({'身強': 'strong', '身弱': 'weak'}, k.type) + '-' + py(STEM_PY, k.val);
+    case 'god-branch': {
+      if (k.type !== '支') throw new Error('key ไม่ถูกต้อง: ' + key);
+      return py(GOD_PY, k.val) + '-' + py(POS_PY, k.pos);
+    }
+    case 'compat-day': {
+      if (k.type !== '夫妻') throw new Error('key ไม่ถูกต้อง: ' + key);
+      const [a, b] = two(k.val, '×'); return py(BRANCH_PY, a) + '-' + py(BRANCH_PY, b);
+    }
+    case 'flow-month': {
+      if (k.type !== '流月') throw new Error('key ไม่ถูกต้อง: ' + key);
+      return py(STEM_PY, k.val) + '-' + pillar(k.pos);
     }
     default: throw new Error('ไม่รู้จักชุด ' + set);
   }

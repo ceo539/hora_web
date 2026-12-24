@@ -126,8 +126,8 @@ function apiRelation(personA, personB){
   const cmp = compareCharts(a.input, b.input);
   return {
     apiVersion: HORA_API_VERSION,
-    a: {dayStem: dsA, stemIdx: STEMS.indexOf(dsA), elem: eA, elemTh: ELEM_TH[eA], yearBranch: ya, animalTh: BRANCH_TH[ya]},
-    b: {dayStem: dsB, stemIdx: STEMS.indexOf(dsB), elem: eB, elemTh: ELEM_TH[eB], yearBranch: yb, animalTh: BRANCH_TH[yb]},
+    a: {dayStem: dsA, stemIdx: STEMS.indexOf(dsA), elem: eA, elemTh: ELEM_TH[eA], yearBranch: ya, animalTh: BRANCH_TH[ya], dayBranch: pa.day[1]},
+    b: {dayStem: dsB, stemIdx: STEMS.indexOf(dsB), elem: eB, elemTh: ELEM_TH[eB], yearBranch: yb, animalTh: BRANCH_TH[yb], dayBranch: pb.day[1]},
     aViewsB: {god: gAB, godTh: godTh(gAB), meaning: gAB ? TEN_GOD_INFO[gAB].meaning : ''},
     bViewsA: {god: gBA, godTh: godTh(gBA), meaning: gBA ? TEN_GOD_INFO[gBA].meaning : ''},
     element: {type: elemType, aElem: eA, bElem: eB},
